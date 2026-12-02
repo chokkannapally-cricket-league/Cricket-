@@ -67,6 +67,8 @@ button.lnk{background:none;color:#7ec8ff;padding:0;margin:0;text-decoration:unde
 const KEY='village-cricket-v1';
 const HP=new URLSearchParams((typeof location!=='undefined'?location.hash:'').slice(1));
 const VCODE=HP.get('v'),VDB=(HP.get('db')||'').replace(/\/+$/,''),VIEW=!!(VCODE&&/^https:\/\//.test(VDB));
+const TCODE=HP.get('t'),TDB=(HP.get('db')||'').replace(/\/+$/,'');
+let TRANSFER=!VIEW&&!!TCODE&&/^https:\/\//.test(TDB),TRP='pin',TRFAIL=0,TRLOCK=0;
 let S=(VIEW?null:load())||{teams:[],matches:[],tab:'match',cur:null,undo:[],redo:[],pend:null,sm:null};
 function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
 function save(){if(VIEW)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){say('Could not save - storage is full')}}
@@ -207,6 +209,7 @@ function bowlBlock(m,mi){
 function addBall(ball){
   const m=curMatch();if(!m)return;
   const mi=matchInfo(m);
+  if(LIVE.moved)return say('Scoring was handed over to another person');
   if(mi.done)return say('Match is finished');
   if(mi.needTie)return say('Match is tied - choose Super Over or 1 point each');
   if(ball.w==='out'&&mi.st.fh)return say('Free hit: the batter cannot be out except run out');
@@ -219,6 +222,7 @@ function addBall(ball){
 function addEvent(ev){
   const m=curMatch();if(!m)return;
   const mi=matchInfo(m);
+  if(LIVE.moved)return say('Scoring was handed over to another person');
   if(mi.done)return say('Match is finished');
   if(mi.needTie)return say('Match is tied - choose Super Over or 1 point each');
   m.inn[mi.cur].balls.push(ev);
@@ -320,6 +324,7 @@ const pdfName=m=>((nm(m.a)+' vs '+nm(m.b)+' '+STG[m.stage||'league']).replace(/[
 /* ---------- Views ---------- */
 function render(){
   if(LOCK)return lockScreen();
+  if(TRANSFER)return trScreen();
   lgcss();
   const tabs={match:'Match',teams:'Teams',fix:'Fixtures',points:'Points Table',play:'Playoffs',ms:'Match Stats',stats:'Player Stats',data:'Backup',live:'Live'};
   if(VIEW)for(const k of ['teams','play','data','live'])delete tabs[k];
@@ -329,6 +334,7 @@ function render(){
 
 function viewMatch(v){
   let h='';
+  if(LIVE.moved)h+='<div class="card"><div class="msg">Scoring was handed over to another person.</div><button class="green" data-act="watchLive">Watch live</button></div>';
   if(VIEW&&!S.matches.length)h+='<div class="card"><small>No match yet. This page updates automatically.</small></div>';
   if(S.matches.length)h+='<div class="card"><h2>Matches</h2><div class="row">'+S.matches.map(m=>`<button class="${m.id===S.cur?'on':'gray'}" data-pick="${m.id}" ${stripe(m.a,m.b)}>${esc(lbl(m))}</button>`).join('')+'</div></div>';
   const m=curMatch();
@@ -337,7 +343,7 @@ function viewMatch(v){
     const bs=n=>st.bat[n]||{r:0,b:0,f:0,s:0},sr=x=>x.b?(x.r*100/x.b).toFixed(1):'0.0';
     const bowlers=teamById(bw).players,bl=bowlBlock(m,mi);
     if(!bowlers.includes(m.bowler)||bl.has(m.bowler))m.bowler='';
-    const f=st.bowl[m.bowler]||{b:0,r:0,w:0},free=!VIEW&&!mi.done&&!mi.needTie,needOpen=!m.inn[cur].open&&!m.inn[cur].balls.length;
+    const f=st.bowl[m.bowler]||{b:0,r:0,w:0},free=!VIEW&&!LIVE.moved&&!mi.done&&!mi.needTie,needOpen=!m.inn[cur].open&&!m.inn[cur].balls.length;
     let tg='';
     const crr=st.legal?(st.runs*6/st.legal).toFixed(2):'0.00';
     if(cur%2===1){const p=mi.R[cur-1].st.runs,need=Math.max(p+1-st.runs,0),left=ovl*6-st.legal;tg=`<div class="msg">Target ${p+1} | Need ${need} from ${left} balls${left>0&&need>0?' | RRR '+(need*6/left).toFixed(2):''}</div>`}
@@ -351,6 +357,7 @@ function viewMatch(v){
       ${free&&!m.bowler?'<div class="msg">Select the bowler for this over</div>':''}
       ${free?`<div class="row"><small>Bowler:</small><select id="bowler"><option value="">-- Select bowler --</option>${bowlers.map(p=>`<option ${p===m.bowler?'selected':''} ${bl.has(p)?'disabled':''}>${esc(p)}</option>`).join('')}</select></div>`:''}
       ${VIEW?'':S.ask==='resetM'||S.ask==='delM'?`<div class="msg">${S.ask==='delM'?'Delete this match completely?':'Reset this match? All balls will be cleared.'}</div><div class="row"><button class="red" data-act="askYes">Yes</button><button class="gray" data-act="askNo">Cancel</button></div>`:`<div class="row"><button class="gray" data-act="resetM">Reset Match</button><button class="red" data-act="delM">Delete Match</button></div>`}
+      ${!VIEW&&LIVE.on&&!S.ask?'<div class="row"><button class="gray" data-tab="live">Hand over scoring</button></div>':''}
     </div>`;
     if(free&&needOpen){
       const pl=teamById(bt).players,op=k=>pl.map((p,i)=>`<option ${i===k?'selected':''}>${esc(p)}</option>`).join('');
@@ -521,7 +528,7 @@ const LC='cricket-live-cfg';
 let LIVE=VIEW?{}:(()=>{try{return JSON.parse(localStorage.getItem(LC))||{}}catch(e){return {}}})();
 LIVE.st=LIVE.on?'Starting...':'Not live';
 let VST='Connecting...',vsel=false,vlast='',pt,pr,VLOGOS={},VBG='',vlv,vprev={};
-const saveLive=()=>{try{localStorage.setItem(LC,JSON.stringify({url:LIVE.url,code:LIVE.code,pw:LIVE.pw,on:LIVE.on,bkd:LIVE.bkd}))}catch(e){}};
+const saveLive=()=>{try{localStorage.setItem(LC,JSON.stringify({url:LIVE.url,code:LIVE.code,pw:LIVE.pw,base:LIVE.base,on:LIVE.on,bkd:LIVE.bkd,hv:LIVE.hv,moved:LIVE.moved}))}catch(e){}};
 const setLS=t=>{LIVE.st=t;const e=document.getElementById('liveSt');if(e)e.textContent=t};
 const liveLink=()=>location.href.split('#')[0]+'#v='+encodeURIComponent(LIVE.code)+'&db='+encodeURIComponent(LIVE.url);
 const RULES=`{
@@ -531,10 +538,13 @@ const RULES=`{
         "pub": { ".read": true },
         "key": { ".read": false },
         "assets": { ".read": true },
-        ".write": "newData.child('key').isString() && (!data.child('key').exists() || data.child('key').val() === newData.child('key').val())"
+        ".write": "newData.child('key').isString() && (!data.child('key').exists() || data.child('key').val() === newData.child('key').val() || data.child('key').val() === newData.child('prev').val())"
       }
     },
     "backup": {
+      "$id": { ".read": true, ".write": true }
+    },
+    "transfer": {
       "$id": { ".read": true, ".write": true }
     }
   }
@@ -595,7 +605,7 @@ async function doPush(){
   try{
     const r=await fetch(LIVE.url+'/live/'+encodeURIComponent(LIVE.code)+'.json',{method:'PATCH',body:JSON.stringify({key:LIVE.pw,pub:{teams:S.teams.map(({logo,...t})=>t),matches:S.matches,cur:S.cur,sm:S.sm,pot:S.pot,lv:S.lv||0,ts:Date.now()}})});
     if(r.ok)setLS('Live - synced at '+new Date().toLocaleTimeString());
-    else if(r.status===401||r.status===403){LIVE.on=false;saveLive();setLS('Rejected: this code uses a different password, or the database rules are not set. Live stopped.');render()}
+    else if(r.status===401||r.status===403){if(LIVE.hv)return moved();LIVE.on=false;saveLive();setLS('Rejected: this code uses a different password, or the database rules are not set. Live stopped.');render()}
     else{setLS('Server error '+r.status+' - retrying');retry()}
   }catch(e){setLS('Offline - will retry when internet returns');retry()}
 }
@@ -622,9 +632,9 @@ async function vpoll(){
 }
 function viewLive(v){
   const ok=LIVE.url&&LIVE.code;
-  v.innerHTML=`<div class="card"><h2>Live Sharing</h2><small>Only the scorer uses this tab. Everyone else gets a read-only link.</small>
+  v.innerHTML=`${hvCard()}<div class="card"><h2>Live Sharing</h2><small>Only the scorer uses this tab. Everyone else gets a read-only link.</small>
     <div class="row"><input id="lUrl" placeholder="Firebase database URL (https://...firebaseio.com)" value="${esc(LIVE.url||'')}" style="width:100%;box-sizing:border-box"></div>
-    <div class="row"><input id="lCode" placeholder="Match code, e.g. village2026" value="${esc(LIVE.code||'')}"><input id="lPw" placeholder="Scorer password" value="${esc(LIVE.pw||'')}"></div>
+    <div class="row"><input id="lCode" placeholder="Match code, e.g. village2026" value="${esc(LIVE.code||'')}"><input id="lPw" type="password" placeholder="Scorer password" value="${esc(LIVE.pw||'')}"></div>
     <div class="row">${LIVE.on?'<button class="red" data-act="liveOff">Stop Live</button>':'<button class="green" data-act="liveOn">Start Live</button>'}</div>
     <div class="msg" id="liveSt">${esc(LIVE.st||'Not live')}</div>
     ${LIVE.on&&ok?`<p><small>Viewer link (send on WhatsApp):</small></p><input readonly value="${esc(liveLink())}" style="width:100%;box-sizing:border-box"><div class="row"><button data-act="copyLink">Copy link</button><button class="gray" data-act="shareLink">Share link</button></div>`:''}
@@ -664,6 +674,77 @@ function viewFix(v){
   v.innerHTML=top+h;
 }
 
+/* ---------- Hand over scoring (link + PIN) ---------- */
+const enc=encodeURIComponent;
+const rnd=n=>{const a=new Uint8Array(n);crypto.getRandomValues(a);return [...a].map(x=>'abcdefghijkmnpqrstuvwxyz23456789'[x%32]).join('')};
+async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+const tid=async(token,pin)=>token+'-'+(await sha(token+':'+pin)).slice(0,32);
+const hvLink=()=>location.href.split('#')[0]+'#t='+LIVE.hv.token+'&db='+enc(LIVE.url);
+async function hvCreate(pin){
+  if(!LIVE.on)return say('Start Live first');
+  if(!bkSecure())return say('Handing over needs the https app link (the hosted app)');
+  if(!/^\d{4,6}$/.test(pin))return say('The PIN must be 4 to 6 digits');
+  try{
+    const k1=LIVE.pw,k2=rnd(16),token=rnd(12),id=await tid(token,pin),base=LIVE.base||k1;
+    const r=await fetch(LIVE.url+'/live/'+enc(LIVE.code)+'.json',{method:'PATCH',body:JSON.stringify({key:k2,prev:k1})});
+    if(!r.ok)return say('Could not prepare the handover. Paste the new rules from the Live tab into Firebase Rules and Publish.');
+    LIVE.pw=k2;LIVE.base=base;saveLive();
+    const exp=Date.now()+2*3600*1000;
+    const r2=await fetch(LIVE.url+'/transfer/'+id+'.json',{method:'PUT',body:JSON.stringify({code:LIVE.code,pw:k2,base,exp})});
+    if(!r2.ok)return say('Could not create the link. Check the database rules.');
+    LIVE.hv={id,token,pin,exp};saveLive();render();
+  }catch(e){say('Handover failed - check the internet')}
+}
+async function hvCancel(){
+  const h=LIVE.hv;LIVE.hv=null;saveLive();render();
+  if(h)try{await fetch(LIVE.url+'/transfer/'+h.id+'.json',{method:'DELETE'})}catch(e){}
+}
+function moved(){LIVE.hv=null;LIVE.moved=true;LIVE.on=false;saveLive();setLS('Scoring moved to another person');render()}
+async function hvPoll(){
+  if(VIEW||TRANSFER||!LIVE.hv)return;
+  if(Date.now()>LIVE.hv.exp){const h=LIVE.hv;LIVE.hv=null;saveLive();try{await fetch(LIVE.url+'/transfer/'+h.id+'.json',{method:'DELETE'})}catch(e){}say('The handover link expired');render();return}
+  try{const r=await fetch(LIVE.url+'/transfer/'+LIVE.hv.id+'.json');if(r.ok){const d=await r.json();if(d===null||d===undefined)moved()}}catch(e){}
+}
+function hvCard(){
+  if(LIVE.hv)return `<div class="card"><h2>Hand over scoring</h2><div class="msg">Waiting for the new scorer...</div><p><small>Send this link. Tell the PIN separately.</small></p><input readonly value="${esc(hvLink())}" style="width:100%;box-sizing:border-box"><div class="row"><button data-act="hvCopy">Copy link</button><button class="gray" data-act="hvShare">Share link</button></div><div class="score" style="text-align:center">PIN ${esc(LIVE.hv.pin)}</div><small>The link works once and expires in 2 hours. You can keep scoring until the new scorer opens it. After that this phone becomes view-only.</small><div class="row"><button class="red" data-act="hvCancel">Cancel handover</button></div></div>`;
+  if(LIVE.moved&&!LIVE.on)return `<div class="card"><h2>Hand over scoring</h2><div class="msg">Scoring was handed over to another person.</div><button class="green" data-act="watchLive">Watch live</button></div>`;
+  if(!LIVE.on)return '';
+  return `<div class="card"><h2>Hand over scoring</h2><small>Let someone else score from their own phone. They only need a link and a PIN, nothing else to set up.</small><div class="row"><input id="hvPin" inputmode="numeric" maxlength="6" placeholder="Choose a PIN (4-6 digits)"><button class="green" data-act="hvMake">Create link</button></div></div>`;
+}
+function trScreen(){
+  $('app').innerHTML='<h1>Village Cricket Score</h1><div class="card"><h2>Take over scoring</h2>'+(TRP==='load'?'<div class="msg">Loading the match...</div><button class="green" data-act="trRetry">Retry</button>':'<p>Enter the PIN you were given to start scoring this match.</p><div class="row"><input id="trPin" type="password" inputmode="numeric" maxlength="6" placeholder="PIN" autocomplete="off"><button class="green" data-act="trGo">Start scoring</button></div><small>This replaces any match data saved on this phone with the live match.</small>')+'</div>';
+}
+async function trClaim(){
+  const pin=($('trPin')||{}).value||'';
+  if(!/^\d{4,6}$/.test(pin))return say('Enter the PIN (4 to 6 digits)');
+  if(TRLOCK&&Date.now()<TRLOCK)return say('Too many wrong tries. Wait 30 seconds.');
+  if(!bkSecure())return say('Open the https app link');
+  try{
+    const id=await tid(TCODE,pin),r=await fetch(TDB+'/transfer/'+id+'.json'),pkg=r.ok?await r.json():null;
+    if(!pkg){TRFAIL++;if(TRFAIL>=5){TRLOCK=Date.now()+30000;TRFAIL=0}return say('Wrong PIN, or the link has expired or was already used')}
+    if(Date.now()>pkg.exp)return say('This link has expired. Ask for a new one.');
+    const k3=rnd(16);
+    const r2=await fetch(TDB+'/live/'+enc(pkg.code)+'.json',{method:'PATCH',body:JSON.stringify({key:k3,prev:pkg.pw})});
+    if(!r2.ok)return say('This link was already used or cancelled');
+    fetch(TDB+'/transfer/'+id+'.json',{method:'DELETE'}).catch(()=>{});
+    LIVE={url:TDB,code:pkg.code,pw:k3,base:pkg.base,on:true,st:'Loading...',bkd:[]};saveLive();
+    TRP='load';render();await trLoad();
+  }catch(e){say('Could not connect - check the internet')}
+}
+async function trLoad(){
+  try{
+    const r=await fetch(LIVE.url+'/live/'+enc(LIVE.code)+'/pub.json'),d=await r.json();
+    if(!d){say('No match data found yet. Press Retry.');return}
+    norm(d);
+    let a={};try{const ar=await fetch(LIVE.url+'/live/'+enc(LIVE.code)+'/assets.json');a=(await ar.json())||{}}catch(e){}
+    const lg=a.logos||{};d.teams.forEach(t=>{if(lg[t.id])t.logo=lg[t.id]});
+    S={teams:d.teams,matches:d.matches,tab:'match',cur:d.cur||null,sm:d.sm||null,pot:d.pot,lv:d.lv||0,bg:a.bg||'',undo:[],redo:[],pend:null};
+    mig();TRANSFER=false;TRP='pin';
+    try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+    LIVE.st='Taking over...';saveLive();commit();say('You are now the scorer');
+  }catch(e){say('Could not load the match. Check the internet and press Retry')}
+}
+
 /* ---------- Cloud backup (Firebase, same database) ---------- */
 let BKST='',BKPEND=null,BKINFO=0;
 const setBS=t=>{BKST=t;const e=document.getElementById('bkSt');if(e)e.textContent=t};
@@ -671,7 +752,7 @@ const bkOk=()=>!VIEW&&!!(LIVE.url&&LIVE.code&&LIVE.pw);
 const bkSecure=()=>typeof crypto!=='undefined'&&!!crypto.subtle;
 const norm=d=>{d.teams=d.teams||[];d.matches=d.matches||[];d.teams.forEach(t=>t.players=t.players||[]);d.matches.forEach(m=>m.inn.forEach(i=>i.balls=i.balls||[]));return d};
 async function bkId(){
-  const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(LIVE.code+':'+LIVE.pw));
+  const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(LIVE.code+':'+(LIVE.base||LIVE.pw)));
   return 'b'+[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,40);
 }
 async function bkNow(auto,force){
@@ -755,6 +836,7 @@ document.body.addEventListener('click',e=>{
   const d=b.dataset;
   if(navigator.vibrate)navigator.vibrate(d.w?120:40);
   if(LOCK&&d.act!=='unlock')return;
+  if(TRANSFER&&!['trGo','trRetry','unlock'].includes(d.act))return;
   if(VIEW&&!(d.tab||d.pick||d.sm||d.act==='pdf'||d.act==='pdfShare'||d.act==='img'||d.act==='imgShare'||d.prof!==undefined))return;
   if(d.tab){S.tab=d.tab;S.pend=null;S.ask=null;S.prof=null;return commit()}
   if(d.pick){S.cur=d.pick;vsel=true;S.pend=null;S.ask=null;S.tab='match';return commit()}
@@ -790,7 +872,7 @@ document.body.addEventListener('click',e=>{
     if(!/^https:\/\/[^\s]+$/.test(url))return say('Enter the Firebase database URL (starts with https://)');
     if(!/^[A-Za-z0-9_-]{3,30}$/.test(code))return say('Match code: 3-30 letters or numbers, no spaces');
     if(pw.length<4)return say('Password must be at least 4 characters');
-    LIVE={url,code,pw,on:true,st:'Starting...',bkd:LIVE.bkd||[]};saveLive();upAssets().then(()=>commit(),()=>commit());return;
+    LIVE={url,code,pw,base:(LIVE.base&&LIVE.code===code?LIVE.base:pw),on:true,st:'Starting...',bkd:LIVE.bkd||[]};saveLive();upAssets().then(()=>commit(),()=>commit());return;
   }
   if(d.act==='liveOff'){LIVE.on=false;saveLive();LIVE.st='Not live';return commit()}
   if(d.act==='copyLink'){
@@ -866,6 +948,13 @@ document.body.addEventListener('click',e=>{
   if(d.act==='logoDel'){const t=teamById(d.id);if(t){delete t.logo;S.lv=(S.lv||0)+1;upAssets().then(()=>commit(),()=>commit())}return}
   if(d.act==='bgPick')return $('bgFile').click();
   if(d.act==='bgClear'){delete S.bg;S.lv=(S.lv||0)+1;upAssets().then(()=>commit(),()=>commit());return}
+  if(d.act==='hvMake')return hvCreate(($('hvPin')||{}).value?$('hvPin').value.trim():'');
+  if(d.act==='hvCancel')return hvCancel();
+  if(d.act==='hvCopy'){try{navigator.clipboard.writeText(hvLink()).then(()=>say('Link copied'),()=>say('Press and hold the link to copy'))}catch(e){say('Press and hold the link to copy')}return}
+  if(d.act==='hvShare'){if(navigator.share)navigator.share({title:'Score the match',text:'Open this link and enter the PIN I will tell you.',url:hvLink()}).catch(()=>{});else say('Use Copy link');return}
+  if(d.act==='watchLive'){location.hash='#v='+enc(LIVE.code)+'&db='+enc(LIVE.url);location.reload();return}
+  if(d.act==='trGo')return trClaim();
+  if(d.act==='trRetry')return trLoad();
   if(d.act==='addTeam'){
     const name=$('newName').value.trim();
     if(!name)return say('Enter a team name');
@@ -915,7 +1004,9 @@ document.body.addEventListener('change',e=>{
 
 if(typeof window!=='undefined')window.addEventListener('online',()=>push(true));
 render();
-if(VIEW){vpoll();setInterval(vpoll,4000)}else{push(true);upAssets()}
+if(VIEW){vpoll();setInterval(vpoll,4000)}else if(!TRANSFER){push(true);upAssets()}
+if(!VIEW&&!TRANSFER)setInterval(hvPoll,5000);
+if(typeof window!=='undefined')window.addEventListener('hashchange',()=>location.reload());
 </script>
 </body>
 </html>
