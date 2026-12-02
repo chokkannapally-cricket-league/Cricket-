@@ -334,7 +334,7 @@ function render(){
 
 function viewMatch(v){
   let h='';
-  if(LIVE.moved)h+='<div class="card"><div class="msg">Scoring was handed over to another person.</div><button class="green" data-act="watchLive">Watch live</button></div>';
+  if(LIVE.moved)h+='<div class="card"><div class="msg">Scoring was handed over to another person.</div><div class="row">'+(LIVE.adm?'<button class="green" data-act="takeBack">Take back scoring</button>':'')+'<button class="gray" data-act="watchLive">Watch live</button></div></div>';
   if(VIEW&&!S.matches.length)h+='<div class="card"><small>No match yet. This page updates automatically.</small></div>';
   if(S.matches.length)h+='<div class="card"><h2>Matches</h2><div class="row">'+S.matches.map(m=>`<button class="${m.id===S.cur?'on':'gray'}" data-pick="${m.id}" ${stripe(m.a,m.b)}>${esc(lbl(m))}</button>`).join('')+'</div></div>';
   const m=curMatch();
@@ -528,7 +528,7 @@ const LC='cricket-live-cfg';
 let LIVE=VIEW?{}:(()=>{try{return JSON.parse(localStorage.getItem(LC))||{}}catch(e){return {}}})();
 LIVE.st=LIVE.on?'Starting...':'Not live';
 let VST='Connecting...',vsel=false,vlast='',pt,pr,VLOGOS={},VBG='',vlv,vprev={};
-const saveLive=()=>{try{localStorage.setItem(LC,JSON.stringify({url:LIVE.url,code:LIVE.code,pw:LIVE.pw,base:LIVE.base,on:LIVE.on,bkd:LIVE.bkd,hv:LIVE.hv,moved:LIVE.moved}))}catch(e){}};
+const saveLive=()=>{try{localStorage.setItem(LC,JSON.stringify({url:LIVE.url,code:LIVE.code,pw:LIVE.pw,base:LIVE.base,adm:LIVE.adm,recv:LIVE.recv,on:LIVE.on,bkd:LIVE.bkd,hv:LIVE.hv,moved:LIVE.moved}))}catch(e){}};
 const setLS=t=>{LIVE.st=t;const e=document.getElementById('liveSt');if(e)e.textContent=t};
 const liveLink=()=>location.href.split('#')[0]+'#v='+encodeURIComponent(LIVE.code)+'&db='+encodeURIComponent(LIVE.url);
 const RULES=`{
@@ -538,7 +538,7 @@ const RULES=`{
         "pub": { ".read": true },
         "key": { ".read": false },
         "assets": { ".read": true },
-        ".write": "newData.child('key').isString() && (!data.child('key').exists() || data.child('key').val() === newData.child('key').val() || data.child('key').val() === newData.child('prev').val())"
+        ".write": "newData.child('key').isString() && (!data.child('key').exists() || data.child('key').val() === newData.child('key').val() || data.child('key').val() === newData.child('prev').val() || (data.child('admin').exists() && data.child('admin').val() === newData.child('adminProof').val()))"
       }
     },
     "backup": {
@@ -603,9 +603,9 @@ const retry=()=>{clearTimeout(pr);pr=setTimeout(()=>push(true),6000)};
 async function doPush(){
   setLS('Syncing...');
   try{
-    const r=await fetch(LIVE.url+'/live/'+encodeURIComponent(LIVE.code)+'.json',{method:'PATCH',body:JSON.stringify({key:LIVE.pw,pub:{teams:S.teams.map(({logo,...t})=>t),matches:S.matches,cur:S.cur,sm:S.sm,pot:S.pot,lv:S.lv||0,ts:Date.now()}})});
+    const r=await fetch(LIVE.url+'/live/'+encodeURIComponent(LIVE.code)+'.json',{method:'PATCH',body:JSON.stringify({key:LIVE.pw,...(LIVE.adm?{admin:LIVE.adm}:{}),pub:{teams:S.teams.map(({logo,...t})=>t),matches:S.matches,cur:S.cur,sm:S.sm,pot:S.pot,lv:S.lv||0,ts:Date.now()}})});
     if(r.ok)setLS('Live - synced at '+new Date().toLocaleTimeString());
-    else if(r.status===401||r.status===403){if(LIVE.hv)return moved();LIVE.on=false;saveLive();setLS('Rejected: this code uses a different password, or the database rules are not set. Live stopped.');render()}
+    else if(r.status===401||r.status===403){if(LIVE.hv||LIVE.recv)return moved();LIVE.on=false;saveLive();setLS('Rejected: this code uses a different password, or the database rules are not set. Live stopped.');render()}
     else{setLS('Server error '+r.status+' - retrying');retry()}
   }catch(e){setLS('Offline - will retry when internet returns');retry()}
 }
@@ -695,6 +695,18 @@ async function hvCreate(pin){
     LIVE.hv={id,token,pin,exp};saveLive();render();
   }catch(e){say('Handover failed - check the internet')}
 }
+async function takeBack(){
+  if(!LIVE.adm)return say('This phone does not hold the admin key for this match');
+  if(!bkSecure())return say('Open the https app link (the hosted app)');
+  try{
+    const k4=rnd(16),u=LIVE.url+'/live/'+enc(LIVE.code)+'.json';
+    const r=await fetch(u,{method:'PATCH',body:JSON.stringify({key:k4,adminProof:LIVE.adm})});
+    if(!r.ok)return say('Could not take back scoring. The database rules may be old, or this match was handed over before the admin key existed. Ask the scorer to hand over by link.');
+    try{await fetch(u,{method:'PATCH',body:JSON.stringify({adminProof:null})})}catch(e){}
+    LIVE.pw=k4;LIVE.moved=false;LIVE.hv=null;LIVE.on=true;LIVE.st='Taking back...';saveLive();
+    await trLoad();
+  }catch(e){say('Take back failed - check the internet')}
+}
 async function hvCancel(){
   const h=LIVE.hv;LIVE.hv=null;saveLive();render();
   if(h)try{await fetch(LIVE.url+'/transfer/'+h.id+'.json',{method:'DELETE'})}catch(e){}
@@ -707,12 +719,12 @@ async function hvPoll(){
 }
 function hvCard(){
   if(LIVE.hv)return `<div class="card"><h2>Hand over scoring</h2><div class="msg">Waiting for the new scorer...</div><p><small>Send this link. Tell the PIN separately.</small></p><input readonly value="${esc(hvLink())}" style="width:100%;box-sizing:border-box"><div class="row"><button data-act="hvCopy">Copy link</button><button class="gray" data-act="hvShare">Share link</button></div><div class="score" style="text-align:center">PIN ${esc(LIVE.hv.pin)}</div><small>The link works once and expires in 2 hours. You can keep scoring until the new scorer opens it. After that this phone becomes view-only.</small><div class="row"><button class="red" data-act="hvCancel">Cancel handover</button></div></div>`;
-  if(LIVE.moved&&!LIVE.on)return `<div class="card"><h2>Hand over scoring</h2><div class="msg">Scoring was handed over to another person.</div><button class="green" data-act="watchLive">Watch live</button></div>`;
+  if(LIVE.moved&&!LIVE.on)return `<div class="card"><h2>Hand over scoring</h2><div class="msg">Scoring was handed over to another person.</div><div class="row">${LIVE.adm?'<button class="green" data-act="takeBack">Take back scoring</button>':''}<button class="gray" data-act="watchLive">Watch live</button></div></div>`;
   if(!LIVE.on)return '';
   return `<div class="card"><h2>Hand over scoring</h2><small>Let someone else score from their own phone. They only need a link and a PIN, nothing else to set up.</small><div class="row"><input id="hvPin" inputmode="numeric" maxlength="6" placeholder="Choose a PIN (4-6 digits)"><button class="green" data-act="hvMake">Create link</button></div></div>`;
 }
 function trScreen(){
-  $('app').innerHTML='<h1>Village Cricket Score</h1><div class="card"><h2>Take over scoring</h2>'+(TRP==='load'?'<div class="msg">Loading the match...</div><button class="green" data-act="trRetry">Retry</button>':'<p>Enter the PIN you were given to start scoring this match.</p><div class="row"><input id="trPin" type="password" inputmode="numeric" maxlength="6" placeholder="PIN" autocomplete="off"><button class="green" data-act="trGo">Start scoring</button></div><small>This replaces any match data saved on this phone with the live match.</small>')+'</div>';
+  $('app').innerHTML='<h1>Village Cricket Score</h1><div class="card"><h2>Take over scoring</h2>'+(TRP==='load'?'<div class="msg">Loading the match...</div><button class="green" data-act="trRetry">Retry</button>':'<p>Enter the <b>handover PIN</b> that the other scorer told you.</p><div class="row"><input id="trPin" type="password" inputmode="numeric" maxlength="6" placeholder="PIN" autocomplete="off"><button class="green" data-act="trGo">Start scoring</button></div><small>This replaces any match data saved on this phone with the live match.</small>')+'</div>';
 }
 async function trClaim(){
   const pin=($('trPin')||{}).value||'';
@@ -727,7 +739,8 @@ async function trClaim(){
     const r2=await fetch(TDB+'/live/'+enc(pkg.code)+'.json',{method:'PATCH',body:JSON.stringify({key:k3,prev:pkg.pw})});
     if(!r2.ok)return say('This link was already used or cancelled');
     fetch(TDB+'/transfer/'+id+'.json',{method:'DELETE'}).catch(()=>{});
-    LIVE={url:TDB,code:pkg.code,pw:k3,base:pkg.base,on:true,st:'Loading...',bkd:[]};saveLive();
+    const mine=!!(LIVE.adm&&LIVE.code===pkg.code);
+    LIVE={url:TDB,code:pkg.code,pw:k3,base:pkg.base,adm:mine?LIVE.adm:undefined,recv:mine?undefined:true,on:true,st:'Loading...',bkd:[]};saveLive();
     TRP='load';render();await trLoad();
   }catch(e){say('Could not connect - check the internet')}
 }
@@ -813,9 +826,9 @@ const PK='cricket-pin';
 const pinHash=p=>{let h=5381;for(const c of 'vcs:'+p)h=((h<<5)+h+c.charCodeAt(0))>>>0;return String(h)};
 const getPin=()=>{try{return localStorage.getItem(PK)}catch(e){return null}};
 let LOCK=false;
-try{LOCK=!VIEW&&!!getPin()&&sessionStorage.getItem('vcs-open')!=='1'}catch(e){}
+try{LOCK=!VIEW&&!TRANSFER&&!!getPin()&&sessionStorage.getItem('vcs-open')!=='1'}catch(e){}
 function lockScreen(){
-  $('app').innerHTML='<h1>Village Cricket Score</h1><div class="card"><h2>Enter PIN</h2><div class="row"><input id="pinIn" type="password" inputmode="numeric" maxlength="4" placeholder="4-digit PIN" autocomplete="off"><button class="green" data-act="unlock">Unlock</button></div><p><small>Forgot the PIN? Clearing the site data in Chrome removes it, but that also deletes saved matches. Download backups regularly.</small></p></div>';
+  $('app').innerHTML='<h1>Village Cricket Score</h1><div class="card"><h2>Enter your app PIN</h2><small>This is the Scorer PIN you set on this phone (Backup tab).</small><div class="row"><input id="pinIn" type="password" inputmode="numeric" maxlength="4" placeholder="4-digit app PIN" autocomplete="off"><button class="green" data-act="unlock">Unlock</button></div><p><small>Forgot the PIN? Clearing the site data in Chrome removes it, but that also deletes saved matches. Download backups regularly.</small></p></div>';
   setTimeout(()=>{const e=$('pinIn');if(e&&e.focus)e.focus()},50);
 }
 function tryUnlock(){
@@ -872,7 +885,8 @@ document.body.addEventListener('click',e=>{
     if(!/^https:\/\/[^\s]+$/.test(url))return say('Enter the Firebase database URL (starts with https://)');
     if(!/^[A-Za-z0-9_-]{3,30}$/.test(code))return say('Match code: 3-30 letters or numbers, no spaces');
     if(pw.length<4)return say('Password must be at least 4 characters');
-    LIVE={url,code,pw,base:(LIVE.base&&LIVE.code===code?LIVE.base:pw),on:true,st:'Starting...',bkd:LIVE.bkd||[]};saveLive();upAssets().then(()=>commit(),()=>commit());return;
+    const keepR=!!(LIVE.recv&&LIVE.code===code);
+    LIVE={url,code,pw,base:(LIVE.base&&LIVE.code===code?LIVE.base:pw),adm:keepR?undefined:(LIVE.adm&&LIVE.code===code?LIVE.adm:rnd(16)),recv:keepR||undefined,on:true,st:'Starting...',bkd:LIVE.bkd||[]};saveLive();upAssets().then(()=>commit(),()=>commit());return;
   }
   if(d.act==='liveOff'){LIVE.on=false;saveLive();LIVE.st='Not live';return commit()}
   if(d.act==='copyLink'){
@@ -953,6 +967,7 @@ document.body.addEventListener('click',e=>{
   if(d.act==='hvCopy'){try{navigator.clipboard.writeText(hvLink()).then(()=>say('Link copied'),()=>say('Press and hold the link to copy'))}catch(e){say('Press and hold the link to copy')}return}
   if(d.act==='hvShare'){if(navigator.share)navigator.share({title:'Score the match',text:'Open this link and enter the PIN I will tell you.',url:hvLink()}).catch(()=>{});else say('Use Copy link');return}
   if(d.act==='watchLive'){location.hash='#v='+enc(LIVE.code)+'&db='+enc(LIVE.url);location.reload();return}
+  if(d.act==='takeBack')return takeBack();
   if(d.act==='trGo')return trClaim();
   if(d.act==='trRetry')return trLoad();
   if(d.act==='addTeam'){
@@ -1004,8 +1019,8 @@ document.body.addEventListener('change',e=>{
 
 if(typeof window!=='undefined')window.addEventListener('online',()=>push(true));
 render();
-if(VIEW){vpoll();setInterval(vpoll,4000)}else if(!TRANSFER){push(true);upAssets()}
-if(!VIEW&&!TRANSFER)setInterval(hvPoll,5000);
+if(VIEW){vpoll();setInterval(vpoll,4000)}else if(!TRANSFER){if(LIVE.on&&!LIVE.recv&&!LIVE.adm){LIVE.adm=rnd(16);saveLive()}push(true);upAssets()}
+if(!VIEW)setInterval(hvPoll,5000);
 if(typeof window!=='undefined')window.addEventListener('hashchange',()=>location.reload());
 </script>
 </body>
