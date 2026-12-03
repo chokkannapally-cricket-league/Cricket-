@@ -358,25 +358,6 @@ function scoreCanvases(m,single){
   y+=196+26;
   if(m.inn.length>2)tx('Super Over played',M,y+6,{b:1,s:26,c:'#7d3c98'}),y+=40;
   if(m.mom){box(M,y,W-2*M,72,'#fff6d6','#d4ac0d',3,12);tx('Man of the Match:  '+fit(m.mom+' ('+nm(m.momT)+')',W-2*M-300,{b:1,s:30}),M+24,y+47,{b:1,s:30,c:'#7d6608'});y+=98}
-  /* score graph */
-  if(m.inn[0].balls.length){
-    need(470);
-    const x0=M,y0=y,w=W-2*M,h=430,A=mi.R[0].st,B=mi.R[1].st,maxB=m.overs*6,sec=m.inn[1].balls.length>0,tg=A.runs+1;
-    const ymax=Math.max(10,A.runs,B.runs,sec?tg:0)*1.1,pl=80,pr=24,pt=96,pb=54,gw=w-pl-pr,gh=h-pt-pb;
-    const X=i=>x0+pl+Math.min(i,maxB)/maxB*gw,Y=r=>y0+pt+gh-r/ymax*gh;
-    const ca=tc(m.inn[0].bat),cb0=tc(m.inn[1].bat),cb=cb0===ca?'#e67e22':shade(cb0,-0.1);
-    box(x0,y0,w,h,'#fafbfc','#d0d7de',2,14);
-    tx('Score graph - runs by over',x0+22,y0+40,{b:1,s:30,c:'#222'});
-    tx('red dot = wicket',x0+w-22,y0+40,{s:22,c:'#c0392b',a:'right'});
-    let lx=x0+22;[[m.inn[0].bat,A,shade(ca,-0.1)],[m.inn[1].bat,B,cb]].forEach(([t,st,col],k)=>{if(k&&!sec)return;hl(lx,y0+72,lx+46,y0+72,col,7);const lab=nm(t)+'  '+st.runs+'/'+st.wk;tx(lab,lx+58,y0+80,{b:1,s:24,c:'#333'});lx+=90+mw(lab,{b:1,s:24})});
-    for(let k=0;k<=4;k++){const v=Math.round(ymax*k/4);hl(x0+pl,Y(v),x0+w-pr,Y(v),'#e3e8ee',1.5);tx(v,x0+pl-12,Y(v)+8,{s:22,c:'#777',a:'right'})}
-    const step=m.overs<=10?1:m.overs<=20?2:5;for(let o=0;o<=m.overs;o+=step)tx(o,X(o*6),y0+h-20,{s:22,c:'#777',a:'center'});
-    if(sec){hl(x0+pl,Y(tg),x0+w-pr,Y(tg),'#d4ac0d',3);tx('Target '+tg,x0+w-pr,Y(tg)-10,{b:1,s:22,c:'#9a7d0a',a:'right'})}
-    const poly=(cum,col)=>{cx.beginPath();cum.forEach((r,i)=>{if(i)cx.lineTo(X(i),Y(r));else cx.moveTo(X(i),Y(r))});cx.strokeStyle=col;cx.lineWidth=6;cx.stroke()};
-    poly(A.cum,shade(ca,-0.1));if(sec)poly(B.cum,cb);
-    [A,sec?B:null].forEach(st=>{if(st)st.fow.forEach(f=>{cx.beginPath();cx.arc(X(f.lb),Y(f.runs),8,0,6.3);cx.fillStyle='#e74c3c';cx.fill();cx.strokeStyle='#fff';cx.lineWidth=3;cx.stroke()})});
-    y+=h+30;
-  }
   /* innings tables */
   m.inn.forEach((_,i)=>{
     const g=mi.R[i],s=g.st,bt=g.inn.bat,col=tc(bt),names=Object.keys(s.bat);
@@ -438,6 +419,25 @@ function scoreCanvases(m,single){
     P.forEach((p,k)=>{const yy=y+84+k*44;tx(p.lab,M+24,yy,{s:24,c:'#512e5f'});box(M+190,yy-24,640,28,'#e8daef',null,0,8);box(M+190,yy-24,Math.max(10,640*p.runs/mxp),28,'#a569bd',null,0,8);tx(p.runs+' runs ('+p.balls+' balls)',W-M-24,yy,{b:1,s:24,c:'#512e5f',a:'right'})});
     y+=64+P.length*44+36;
   });
+  /* score graph */
+  if(m.inn[0].balls.length){
+    need(470);
+    const x0=M,y0=y,w=W-2*M,h=430,A=mi.R[0].st,B=mi.R[1].st,maxB=m.overs*6,sec=m.inn[1].balls.length>0,tg=A.runs+1;
+    const ymax=Math.max(10,A.runs,B.runs,sec?tg:0)*1.1,pl=80,pr=24,pt=96,pb=54,gw=w-pl-pr,gh=h-pt-pb;
+    const X=i=>x0+pl+Math.min(i,maxB)/maxB*gw,Y=r=>y0+pt+gh-r/ymax*gh;
+    const ca=tc(m.inn[0].bat),cb0=tc(m.inn[1].bat),cb=cb0===ca?'#e67e22':shade(cb0,-0.1);
+    box(x0,y0,w,h,'#fafbfc','#d0d7de',2,14);
+    tx('Score graph - runs by over',x0+22,y0+40,{b:1,s:30,c:'#222'});
+    tx('red dot = wicket',x0+w-22,y0+40,{s:22,c:'#c0392b',a:'right'});
+    let lx=x0+22;[[m.inn[0].bat,A,shade(ca,-0.1)],[m.inn[1].bat,B,cb]].forEach(([t,st,col],k)=>{if(k&&!sec)return;hl(lx,y0+72,lx+46,y0+72,col,7);const lab=nm(t)+'  '+st.runs+'/'+st.wk;tx(lab,lx+58,y0+80,{b:1,s:24,c:'#333'});lx+=90+mw(lab,{b:1,s:24})});
+    for(let k=0;k<=4;k++){const v=Math.round(ymax*k/4);hl(x0+pl,Y(v),x0+w-pr,Y(v),'#e3e8ee',1.5);tx(v,x0+pl-12,Y(v)+8,{s:22,c:'#777',a:'right'})}
+    const step=m.overs<=10?1:m.overs<=20?2:5;for(let o=0;o<=m.overs;o+=step)tx(o,X(o*6),y0+h-20,{s:22,c:'#777',a:'center'});
+    if(sec){hl(x0+pl,Y(tg),x0+w-pr,Y(tg),'#d4ac0d',3);tx('Target '+tg,x0+w-pr,Y(tg)-10,{b:1,s:22,c:'#9a7d0a',a:'right'})}
+    const poly=(cum,col)=>{cx.beginPath();cum.forEach((r,i)=>{if(i)cx.lineTo(X(i),Y(r));else cx.moveTo(X(i),Y(r))});cx.strokeStyle=col;cx.lineWidth=6;cx.stroke()};
+    poly(A.cum,shade(ca,-0.1));if(sec)poly(B.cum,cb);
+    [A,sec?B:null].forEach(st=>{if(st)st.fow.forEach(f=>{cx.beginPath();cx.arc(X(f.lb),Y(f.runs),8,0,6.3);cx.fillStyle='#e74c3c';cx.fill();cx.strokeStyle='#fff';cx.lineWidth=3;cx.stroke()})});
+    y+=h+30;
+  }
   /* footer */
   need(150);
   hl(M,y,W-M,y,'#c9d1d9',2);y+=46;
@@ -453,8 +453,9 @@ function imgBlob(m){
   for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);
   return new Blob([u],{type:'image/jpeg'});
 }
-function pdfBlob(m){
-  const pages=scoreCanvases(m,false),W=1240,H=1754;
+function pdfBlob(m){return pdfFromPages(scoreCanvases(m,false))}
+function pdfFromPages(pages){
+  const W=1240,H=1754;
   const jp=pages.map(c=>{const b=atob(c.toDataURL('image/jpeg',0.92).split(',')[1]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u});
   const enc=new TextEncoder(),parts=[],offs=[];let len=0;
   const add=d=>{const b=typeof d==='string'?enc.encode(d):d;parts.push(b);len+=b.length};
@@ -473,6 +474,117 @@ function pdfBlob(m){
   add(x+'trailer\n<</Size '+(total+1)+'/Root 1 0 R>>\nstartxref\n'+xp+'\n%%EOF');
   return new Blob(parts,{type:'application/pdf'});
 }
+function cropJpg(src,h){
+  const c=document.createElement('canvas');c.width=1240;c.height=Math.min(7000,Math.ceil(h));
+  c.getContext('2d').drawImage(src,0,0);
+  const b=atob(c.toDataURL('image/jpeg',0.9).split(',')[1]),u=new Uint8Array(b.length);
+  for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);
+  return new Blob([u],{type:'image/jpeg'});
+}
+function cvKit(single){
+  const W=1240,H=single?7000:1754,M=60,pages=[],k={W,H,M,pages,y:M,cx:null};
+  k.np=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;k.cx=c.getContext('2d');k.cx.fillStyle='#fff';k.cx.fillRect(0,0,W,H);pages.push(c);k.y=M};
+  k.need=h=>{if(!single&&k.y+h>H-M)k.np()};
+  const rgb=hex=>{const n=parseInt((hex||'#888888').slice(1),16);return [n>>16,(n>>8)&255,n&255]};
+  k.ink=hex=>{const[r,g,b]=rgb(hex);return (r*299+g*587+b*114)/1000>150?'#111':'#fff'};
+  k.box=(x,yy,w,h,fill,stroke,lw,r)=>{const cx=k.cx;cx.beginPath();if(cx.roundRect)cx.roundRect(x,yy,w,h,r||0);else cx.rect(x,yy,w,h);if(fill){cx.fillStyle=fill;cx.fill()}if(stroke){cx.strokeStyle=stroke;cx.lineWidth=lw||2;cx.stroke()}};
+  k.hl=(x1,y1,x2,y2,col,lw)=>{const cx=k.cx;cx.beginPath();cx.moveTo(x1,y1);cx.lineTo(x2,y2);cx.strokeStyle=col||'#ccd6e0';cx.lineWidth=lw||1.5;cx.stroke()};
+  k.tx=(t,x,yy,o)=>{o=o||{};const cx=k.cx;cx.font=(o.b?'bold ':'')+(o.s||26)+'px sans-serif';cx.fillStyle=o.c||'#111';cx.textAlign=o.a||'left';cx.fillText(String(t),x,yy)};
+  k.mw=(t,o)=>{const sz=(o&&o.s)||26;try{k.cx.font=(o&&o.b?'bold ':'')+sz+'px sans-serif';const w=k.cx.measureText(t).width;return w>0?w:t.length*sz*0.55}catch(e){return t.length*sz*0.55}};
+  k.fit=(t,maxW,o)=>{t=String(t);while(t.length>1&&k.mw(t,o)>maxW)t=t.slice(0,-1);return t};
+  k.np();return k;
+}
+function schedCanvases(single){
+  const k=cvKit(single),W=k.W,M=k.M,items=(S.sched&&S.sched.items)||[];
+  k.box(M,k.y,W-2*M,150,'#0b1d33',null,0,18);
+  k.tx('MATCH SCHEDULE',M+30,k.y+66,{b:1,s:56,c:'#fff'});
+  k.tx((S.tn||'Tournament')+'   |   '+items.length+' matches   |   '+S.teams.length+' teams',M+30,k.y+116,{s:28,c:'#9fc4e8'});
+  k.y+=180;
+  const groups={};items.forEach((it,i)=>{(groups[it.date]=groups[it.date]||[]).push([it,i])});
+  Object.keys(groups).sort().forEach(d=>{
+    k.need(64+2*76);
+    k.box(M,k.y,W-2*M,60,'#1f6fb2',null,0,10);k.tx(fmtDay(d),M+22,k.y+41,{b:1,s:30,c:'#fff'});k.y+=60;
+    groups[d].forEach(([it,i],ri)=>{
+      k.need(80);
+      const mm=it.mid&&S.matches.find(x=>x.id===it.mid),mi=mm?matchInfo(mm):null,rh=76,y0=k.y;
+      k.box(M,y0,W-2*M,rh,ri%2?'#f4f8fc':'#ffffff',null);
+      k.tx(fmtT(it.time),M+20,y0+40,{b:1,s:30,c:'#1f6fb2'});
+      k.tx('Match '+(i+1),M+20,y0+66,{s:20,c:'#888'});
+      k.box(M+190,y0+22,16,32,tc(it.a),null,0,4);
+      k.tx(k.fit(nm(it.a),240,{b:1,s:30}),M+216,y0+46,{b:1,s:30});
+      k.tx('vs',M+500,y0+46,{s:24,c:'#888',a:'center'});
+      k.box(M+534,y0+22,16,32,tc(it.b),null,0,4);
+      k.tx(k.fit(nm(it.b),240,{b:1,s:30}),M+560,y0+46,{b:1,s:30});
+      const st=mi?(mi.done?mi.result:'In progress'):'Upcoming',sc=mi?(mi.done?'#1e8449':'#b9770e'):'#888';
+      k.tx(k.fit(st,300,{b:!!(mi&&mi.done),s:24}),W-M-20,y0+46,{b:!!(mi&&mi.done),s:24,c:sc,a:'right'});
+      k.hl(M,y0+rh,W-M,y0+rh,'#dfe6ec',1.5);k.y+=rh;
+    });
+    k.y+=26;
+  });
+  if(!items.length)k.tx('No schedule yet',M,k.y+30,{s:30,c:'#888'});
+  k.need(80);k.hl(M,k.y,W-M,k.y,'#c9d1d9',2);k.y+=44;k.tx('Village Cricket Score',M,k.y,{s:22,c:'#999'});k.y+=30;
+  return single?{c:k.pages[0],y:k.y}:k.pages;
+}
+async function bracketCanvas(){
+  const k=cvKit(false),W=k.W,M=k.M,gw=W-2*M,gh=Math.round(gw*250/364);
+  const svg=bracketSvg().trim().replace(/^<svg[^>]*>/,'<svg xmlns="http://www.w3.org/2000/svg" width="'+gw+'" height="'+gh+'" viewBox="0 0 364 250">');
+  const im=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(new Error('svg'));i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)});
+  k.box(M,k.y,gw,150,'#0b1d33',null,0,18);
+  k.tx('PLAYOFF ROUTE',M+30,k.y+66,{b:1,s:56,c:'#fff'});
+  k.tx(S.tn||'Tournament',M+30,k.y+116,{s:28,c:'#9fc4e8'});
+  k.y+=180;
+  k.box(M,k.y,gw,gh+30,'#0b1d33',null,0,18);
+  k.cx.drawImage(im,M,k.y+15,gw,gh);
+  k.y+=gh+30+34;
+  const sm=x=>S.matches.find(m=>m.stage===x);
+  [['sf1','Semi Final 1'],['sf2','Semi Final 2'],['final','Final']].forEach(([x,lab],ri)=>{
+    k.need(100);
+    const m=sm(x),mi=m?matchInfo(m):null,y0=k.y;
+    k.box(M,y0,gw,86,ri%2?'#f4f8fc':'#ffffff','#d0d7de',2,12);
+    k.tx(lab,M+22,y0+36,{b:1,s:26,c:'#b9770e'});
+    k.tx(m?k.fit(nm(m.a)+' vs '+nm(m.b),520,{b:1,s:30}):'To be decided',M+22,y0+72,{b:!!m,s:30,c:m?'#111':'#888'});
+    const st=mi?(mi.done?mi.result:'In progress'):'Not played yet';
+    k.tx(k.fit(st,480,{b:!!(mi&&mi.done),s:26}),W-M-22,y0+52,{b:!!(mi&&mi.done),s:26,c:mi&&mi.done?'#1e8449':'#888',a:'right'});
+    if(m&&m.fin)k.tx(fmtDT(m.fin),W-M-22,y0+76,{s:20,c:'#888',a:'right'});
+    k.y+=86+14;
+  });
+  const ch=champOf();
+  if(ch){k.need(130);k.box(M,k.y,gw,110,tc(ch),null,0,16);k.tx('CHAMPIONS',M+30,k.y+42,{b:1,s:26,c:k.ink(tc(ch))});k.tx(k.fit(nm(ch),gw-60,{b:1,s:56}),M+30,k.y+92,{b:1,s:56,c:k.ink(tc(ch))});k.y+=140}
+  k.need(80);k.hl(M,k.y,W-M,k.y,'#c9d1d9',2);k.y+=44;k.tx('Village Cricket Score',M,k.y,{s:22,c:'#999'});k.y+=30;
+  return {c:k.pages[0],y:k.y};
+}
+async function doExport(x,f){
+  const img=f.indexOf('img')===0,share=f.charAt(f.length-1)==='s';
+  try{
+    let blob;
+    if(x==='sched'){const r=schedCanvases(img);blob=img?cropJpg(r.c,r.y+60):pdfFromPages(r)}
+    else{const r=await bracketCanvas();blob=img?cropJpg(r.c,r.y+60):pdfFromPages([r.c])}
+    const base=((S.tn?S.tn+' - ':'')+(x==='sched'?'Schedule':'Playoff route')).replace(/[\\/:*?"<>|]/g,'').trim(),name=base+(img?'.jpg':'.pdf'),type=img?'image/jpeg':'application/pdf';
+    if(!share){download(name,blob,type);say((img?'Image':'PDF')+' saved. Check your Downloads.',1)}
+    else{const fl=new File([blob],name,{type});if(navigator.canShare&&navigator.canShare({files:[fl]}))navigator.share({files:[fl],title:name}).catch(()=>{});else say('Sharing is not supported here. Use Download.')}
+  }catch(e){say('Could not create the file')}
+}
+const expBtns=x=>`<div class="row"><button class="green" data-act="exp" data-x="${x}" data-f="pdf">Download PDF</button><button class="green" data-act="exp" data-x="${x}" data-f="img">Download Image</button><button class="gray" data-act="exp" data-x="${x}" data-f="pdfs">Share PDF</button><button class="gray" data-act="exp" data-x="${x}" data-f="imgs">Share Image</button></div>`;
+
+/* ---------- End tournament / start a new one ---------- */
+function champOf(){const f=S.matches.find(m=>m.stage==='final');if(!f)return null;const mi=matchInfo(f);return mi.done&&mi.winner?mi.winner:null}
+function endUI(){
+  if(S.ask!=='endT')return '<button class="red" data-act="endAsk">End tournament &amp; start a new one</button>';
+  return `<div class="msg">End &ldquo;${esc(S.tn||'this tournament')}&rdquo;? Its matches are saved under Past tournaments. What should the new tournament keep?</div><div class="row"><button class="green" data-act="endKeep">Keep teams &amp; players</button><button class="red" data-act="endClear">Start with no teams</button><button class="gray" data-act="askNo">Cancel</button></div>`;
+}
+function endTournament(keep){
+  const ch=champOf(),snap=JSON.parse(JSON.stringify({teams:S.teams,matches:S.matches,sched:S.sched||null,pot:S.pot||null,fxLegs:S.fxLegs||1,bg:S.bg||''}));
+  S.arch=(S.arch||[]).concat(Object.assign({id:uid(),name:S.tn||'Tournament '+((S.arch||[]).length+1),ended:Date.now(),champ:ch?nm(ch):''},snap));
+  S.matches=[];S.sched=null;S.pot=null;S.potq='';S.cur=null;S.sm=null;S.dn={};S.undo=[];S.redo=[];S.pend=null;S.prof=null;S.showAll=false;S.tn='';S.ask=null;
+  if(!keep){S.teams=[];S.lv=(S.lv||0)+1;say('Tournament ended and saved. Add teams to start the new one.',1);upAssets().then(()=>commit(),()=>commit());return}
+  say('Tournament ended and saved. Your teams are kept for the new tournament.',1);commit();
+}
+function tourCard(){
+  const ch=champOf(),arch=(S.arch||[]).slice().reverse();
+  return `<div class="card"><h2>Tournament</h2><div class="row"><small>Name</small><input id="tnName" value="${esc(S.tn||'')}" placeholder="e.g. Sankranti Cup 2026" style="flex:1;min-width:160px"></div><small>${S.matches.length} matches${ch?' | Champions: '+esc(nm(ch)):''}</small><div style="margin-top:8px">${endUI()}</div>`+
+    (arch.length?'<h3>Past tournaments</h3>'+arch.map(a=>`<div style="border-top:1px solid #24466b;padding:8px 0"><b>${esc(a.name||'Tournament')}</b><div><small>${a.champ?'Champions: '+esc(a.champ)+' | ':''}${(a.matches||[]).length} matches | ended ${esc(fmtDT(a.ended))}</small></div>${S.ask==='delArch'&&S.askId===a.id?'<div class="msg">Delete this past tournament?</div><div class="row"><button class="red" data-act="askYes">Yes, delete</button><button class="gray" data-act="askNo">Cancel</button></div>':`<div class="row"><button class="gray" data-act="archDl" data-id="${a.id}">Download backup</button><button class="gray" data-act="archDel" data-id="${a.id}">Delete</button></div>`}</div>`).join(''):'')+'</div>';
+}
+
 const pdfName=m=>((nm(m.a)+' vs '+nm(m.b)+' '+STG[m.stage||'league']).replace(/[\\/:*?"<>|]/g,'').trim()||'match');
 
 /* ---------- Views ---------- */
@@ -482,7 +594,7 @@ function render(){
   lgcss();
   const tabs={match:'Match',teams:'Teams',fix:'Fixtures',points:'Points Table',play:'Playoffs',ms:'Match Stats',stats:'Player Stats',data:'Backup',live:'Live'};
   if(VIEW)for(const k of ['teams','data','live'])delete tabs[k];
-  $('app').innerHTML='<h1>Village Cricket Score'+(VIEW?' <small class="msg">Live view</small>':LIVE.on?' <small class="msg">&#9679; LIVE</small>':'')+'</h1>'+(VIEW?'<div><span id="vlv" class="vb off">Checking...</span> <small id="vst">'+esc(VST)+'</small></div>':'')+'<div class="row">'+Object.keys(tabs).map(t=>`<button class="${S.tab===t?'on':''}" data-tab="${t}">${tabs[t]}</button>`).join('')+'</div><div id="view"></div>';
+  $('app').innerHTML='<h1>Village Cricket Score'+(VIEW?' <small class="msg">Live view</small>':LIVE.on?' <small class="msg">&#9679; LIVE</small>':'')+'</h1>'+(S.tn?'<div class="msg" style="font-size:.95rem">'+esc(S.tn)+'</div>':'')+(VIEW?'<div><span id="vlv" class="vb off">Checking...</span> <small id="vst">'+esc(VST)+'</small></div>':'')+'<div class="row">'+Object.keys(tabs).map(t=>`<button class="${S.tab===t?'on':''}" data-tab="${t}">${tabs[t]}</button>`).join('')+'</div><div id="view"></div>';
   if(VIEW)vBadge();
   ({match:viewMatch,teams:viewTeams,fix:viewFix,points:viewPoints,play:viewPlay,ms:viewMS,stats:viewStats,data:viewData,live:viewLive})[S.tab]($('view'));
 }
@@ -646,8 +758,9 @@ function viewPlay(v){
   const top=standings().slice(0,4),sm=s=>S.matches.find(m=>m.stage===s),W=s=>sm(s)?matchInfo(sm(s)).winner:null;
   const lg=S.matches.filter(m=>(m.stage||'league')==='league'),lgDone=lg.filter(m=>matchInfo(m).done).length;
   const defs=[['sf1',top[0],top[3]],['sf2',top[1],top[2]],['final',{id:W('sf1')},{id:W('sf2')}]];
-  let h=`<div class="card"><h2>Playoff route</h2>${bracketSvg()}<small><span class="qb">Q</span> = qualified for the playoffs. The seeds update by themselves from the points table.</small></div><div class="card"><h2>Playoffs</h2><small>League matches finished: ${lgDone} of ${lg.length}. Semi Finals: 1st vs 4th and 2nd vs 3rd. Knockout ties are decided by a Super Over.</small>
+  let h=`<div class="card"><h2>Playoff route</h2>${bracketSvg()}<small><span class="qb">Q</span> = qualified for the playoffs. The seeds update by themselves from the points table.</small>${expBtns('bracket')}</div><div class="card"><h2>Playoffs</h2><small>League matches finished: ${lgDone} of ${lg.length}. Semi Finals: 1st vs 4th and 2nd vs 3rd. Knockout ties are decided by a Super Over.</small>
     ${VIEW?'':'<div class="row"><small>Overs</small><input id="pfOv" type="number" min="1" placeholder="e.g. 8" style="width:80px"><small>Max overs per bowler</small><input id="pfMx" type="number" placeholder="auto" style="width:70px"></div>'}</div>`;
+  if(!VIEW&&champOf())h+=`<div class="card"><h2>Tournament finished</h2><div class="score">Champions: ${esc(nm(champOf()))}</div><small>Start fresh for the next tournament. This one is saved under Past tournaments (Backup tab).</small><div style="margin-top:8px">${endUI()}</div></div>`;
   defs.forEach(([s,x,y])=>{
     const m=sm(s),a=x&&(x.id),b=y&&(y.id);
     h+=`<div class="card"><h2>${STG[s]}</h2>`;
@@ -725,8 +838,8 @@ function viewData(v){
   v.innerHTML=`<div class="card"><h2>Backup & Export</h2>
     <div class="row"><button class="green" data-act="exportJson">Download Backup (JSON)</button><label>Import backup: <input type="file" id="importFile" accept=".json"></label></div>
     <div class="row"><button class="gray" data-act="exportCsv">Download Points Table (CSV)</button></div>
-    ${S.ask==='reset'?'<div class="msg">All matches and teams will be deleted. Are you sure?</div><div class="row"><button class="red" data-act="askYes">Yes, delete all</button><button class="gray" data-act="askNo">Cancel</button></div>':'<div class="row"><button class="red" data-act="reset">Reset Tournament</button></div>'}
-    <small>Data is saved in your browser. Download a backup before changing phones.</small></div>${cloudCard()}${pinCard()}`;
+    ${S.ask==='reset'?'<div class="msg">All matches and teams will be deleted. Are you sure?</div><div class="row"><button class="red" data-act="askYes">Yes, delete all</button><button class="gray" data-act="askNo">Cancel</button></div>':'<div class="row"><button class="red" data-act="reset">Delete all data (reset)</button></div>'}
+    <small>Data is saved in your browser. Download a backup before changing phones.</small></div>${tourCard()}${cloudCard()}${pinCard()}`;
 }
 
 function download(name,text,type){
@@ -821,7 +934,7 @@ const retry=()=>{clearTimeout(pr);pr=setTimeout(()=>push(true),6000)};
 async function doPush(){
   setLS('Syncing...');
   try{
-    const r=await fetch(LIVE.url+'/live/'+encodeURIComponent(LIVE.code)+'.json',{method:'PATCH',body:JSON.stringify({key:LIVE.pw,...(LIVE.adm?{admin:LIVE.adm}:{}),pub:{teams:S.teams.map(({logo,...t})=>t),matches:S.matches,cur:S.cur,sm:S.sm,pot:S.pot,sched:S.sched,lv:S.lv||0,ts:Date.now()}})});
+    const r=await fetch(LIVE.url+'/live/'+encodeURIComponent(LIVE.code)+'.json',{method:'PATCH',body:JSON.stringify({key:LIVE.pw,...(LIVE.adm?{admin:LIVE.adm}:{}),pub:{teams:S.teams.map(({logo,...t})=>t),matches:S.matches,cur:S.cur,sm:S.sm,pot:S.pot,sched:S.sched,tn:S.tn||'',lv:S.lv||0,ts:Date.now()}})});
     if(r.ok)setLS('Live - synced at '+new Date().toLocaleTimeString());
     else if(r.status===401||r.status===403){if(LIVE.hv||LIVE.recv)return moved();LIVE.on=false;saveLive();setLS('Rejected. This match code is already used with another password (this happens after a handover: take over by link, or use a new code), or the database rules are not published. Live stopped.');render()}
     else{setLS('Server error '+r.status+' - retrying');retry()}
@@ -830,7 +943,7 @@ async function doPush(){
 async function vpoll(){
   try{
     const r=await fetch(VDB+'/live/'+encodeURIComponent(VCODE)+'/pub.json'),d=await r.json();
-    if(!d||!d.matches&&!d.teams){VST='Waiting for the scorer to start...';VHB=d&&d.hb?d.hb:0}
+    if(!d||!d.matches&&!d.teams){VST='Waiting for the scorer to start...';VHB=d&&d.hb?d.hb:0;if(d&&(S.matches.length||S.teams.length)){S.teams=[];S.matches=[];S.cur=null;S.sm=null;S.pot=null;S.sched=null;S.tn='';vlast='';render()}}
     else{
       const {hb:_h,ts:_t,...rest}=d,j=JSON.stringify(rest);
       VHB=Math.max(d.ts||0,d.hb||0);
@@ -843,7 +956,7 @@ async function vpoll(){
         d.matches.forEach(m=>m.inn.forEach(i=>i.balls=i.balls||[]));
         if(d.lv!==vlv){try{const ar=await fetch(VDB+'/live/'+encodeURIComponent(VCODE)+'/assets.json'),a=(await ar.json())||{};VLOGOS=a.logos||{};VBG=a.bg||'';vlv=d.lv}catch(e){}}
         d.teams.forEach(t=>{if(VLOGOS[t.id])t.logo=VLOGOS[t.id]});
-        S={teams:d.teams,matches:d.matches,tab:k.tab,cur:(vsel&&d.matches.some(m=>m.id===k.cur))?k.cur:d.cur,sm:k.sm||d.sm,pot:d.pot,sched:d.sched,prof:k.prof,showAll:k.showAll,undo:[],redo:[],pend:null};
+        S={teams:d.teams,matches:d.matches,tab:k.tab,cur:(vsel&&d.matches.some(m=>m.id===k.cur))?k.cur:d.cur,sm:k.sm||d.sm,pot:d.pot,sched:d.sched,tn:d.tn||'',prof:k.prof,showAll:k.showAll,undo:[],redo:[],pend:null};
         mig();render();fxCheck(d);
       }
       VST='Updated '+new Date().toLocaleTimeString();
@@ -912,7 +1025,7 @@ function schedList(){
   const items=S.sched.items,groups={};
   items.forEach((it,i)=>{(groups[it.date]=groups[it.date]||[]).push([it,i])});
   let played=0;items.forEach(it=>{const m=it.mid&&S.matches.find(x=>x.id===it.mid);if(m&&matchInfo(m).done)played++});
-  let h=`<div class="card"><h2>Schedule</h2><small>${played} of ${items.length} matches finished.</small></div>`;
+  let h=`<div class="card"><h2>Schedule</h2><small>${played} of ${items.length} matches finished.</small>${expBtns('sched')}</div>`;
   Object.keys(groups).sort().forEach(d=>{
     h+=`<div class="card"><h2>${esc(fmtDay(d))}</h2>`;
     groups[d].forEach(([it,i])=>{
@@ -969,7 +1082,7 @@ async function hvCreate(pin){
     const r=await fetch(LIVE.url+'/live/'+enc(LIVE.code)+'.json',{method:'PATCH',body:JSON.stringify({key:k2,prev:k1})});
     if(!r.ok)return say('Could not prepare the handover. Paste the new rules from the Live tab into Firebase Rules and Publish.');
     LIVE.pw=k2;LIVE.base=base;saveLive();
-    const exp=Date.now()+2*3600*1000;
+    const exp=0;
     const r2=await fetch(LIVE.url+'/transfer/'+id+'.json',{method:'PUT',body:JSON.stringify({code:LIVE.code,pw:k2,base,exp})});
     if(!r2.ok)return say('Could not create the link. Check the database rules.');
     LIVE.hv={id,token,pin,exp};saveLive();render();
@@ -994,11 +1107,11 @@ async function hvCancel(){
 function moved(){LIVE.hv=null;LIVE.moved=true;LIVE.on=false;saveLive();setLS('Scoring moved to another person');render()}
 async function hvPoll(){
   if(VIEW||TRANSFER||!LIVE.hv)return;
-  if(Date.now()>LIVE.hv.exp){const h=LIVE.hv;LIVE.hv=null;saveLive();try{await fetch(LIVE.url+'/transfer/'+h.id+'.json',{method:'DELETE'})}catch(e){}say('The handover link expired');render();return}
+  if(LIVE.hv.exp&&Date.now()>LIVE.hv.exp){const h=LIVE.hv;LIVE.hv=null;saveLive();try{await fetch(LIVE.url+'/transfer/'+h.id+'.json',{method:'DELETE'})}catch(e){}say('The handover link expired');render();return}
   try{const r=await fetch(LIVE.url+'/transfer/'+LIVE.hv.id+'.json');if(r.ok){const d=await r.json();if(d===null||d===undefined)moved()}}catch(e){}
 }
 function hvCard(){
-  if(LIVE.hv)return `<div class="card"><h2>Hand over scoring</h2><div class="msg">Waiting for the new scorer...</div><p><small>Send this link. Tell the PIN separately.</small></p><input readonly value="${esc(hvLink())}" style="width:100%;box-sizing:border-box"><div class="row"><button data-act="hvCopy">Copy link</button><button class="gray" data-act="hvShare">Share link</button></div><div class="score" style="text-align:center">PIN ${esc(LIVE.hv.pin)}</div><small>The link works once and expires in 2 hours. You can keep scoring until the new scorer opens it. After that this phone becomes view-only.</small><div class="row"><button class="red" data-act="hvCancel">Cancel handover</button></div></div>`;
+  if(LIVE.hv)return `<div class="card"><h2>Hand over scoring</h2><div class="msg">Waiting for the new scorer...</div><p><small>Send this link. Tell the PIN separately.</small></p><input readonly value="${esc(hvLink())}" style="width:100%;box-sizing:border-box"><div class="row"><button data-act="hvCopy">Copy link</button><button class="gray" data-act="hvShare">Share link</button></div><div class="score" style="text-align:center">PIN ${esc(LIVE.hv.pin)}</div><small>The link works once. It stays valid until the new scorer opens it or you cancel it. You can keep scoring until the new scorer opens it. After that this phone becomes view-only.</small><div class="row"><button class="red" data-act="hvCancel">Cancel handover</button></div></div>`;
   if(LIVE.moved&&!LIVE.on)return `<div class="card"><h2>Hand over scoring</h2><div class="msg">Scoring was handed over to another person.</div><div class="row">${LIVE.adm?'<button class="green" data-act="takeBack">Take back scoring</button>':''}<button class="gray" data-act="watchLive">Watch live</button></div></div>`;
   if(!LIVE.on)return '';
   return `<div class="card"><h2>Hand over scoring</h2><small>Let someone else score from their own phone. They only need a link and a PIN, nothing else to set up.</small><div class="row"><input id="hvPin" inputmode="numeric" maxlength="6" placeholder="Choose a PIN (4-6 digits)"><button class="green" data-act="hvMake">Create link</button></div></div>`;
@@ -1014,7 +1127,7 @@ async function trClaim(){
   try{
     const id=await tid(TCODE,pin),r=await fetch(TDB+'/transfer/'+id+'.json'),pkg=r.ok?await r.json():null;
     if(!pkg){TRFAIL++;if(TRFAIL>=5){TRLOCK=Date.now()+30000;TRFAIL=0}return say('Wrong PIN, or the link has expired or was already used')}
-    if(Date.now()>pkg.exp)return say('This link has expired. Ask for a new one.');
+    if(pkg.exp&&Date.now()>pkg.exp)return say('This link has expired. Ask for a new one.');
     const k3=rnd(16);
     const r2=await fetch(TDB+'/live/'+enc(pkg.code)+'.json',{method:'PATCH',body:JSON.stringify({key:k3,prev:pkg.pw})});
     if(!r2.ok)return say('This link was already used or cancelled');
@@ -1031,7 +1144,7 @@ async function trLoad(){
     norm(d);
     let a={};try{const ar=await fetch(LIVE.url+'/live/'+enc(LIVE.code)+'/assets.json');a=(await ar.json())||{}}catch(e){}
     const lg=a.logos||{};d.teams.forEach(t=>{if(lg[t.id])t.logo=lg[t.id]});
-    S={teams:d.teams,matches:d.matches,tab:'match',cur:d.cur||null,sm:d.sm||null,pot:d.pot,sched:d.sched,lv:d.lv||0,bg:a.bg||'',undo:[],redo:[],pend:null};
+    S={teams:d.teams,matches:d.matches,tab:'match',cur:d.cur||null,sm:d.sm||null,pot:d.pot,sched:d.sched,tn:d.tn||'',lv:d.lv||0,bg:a.bg||'',undo:[],redo:[],pend:null};
     mig();TRANSFER=false;TRP='pin';
     try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
     LIVE.st='Taking over...';saveLive();commit();say('You are now the scorer');
@@ -1063,7 +1176,7 @@ async function bkNow(auto,force){
           BKINFO=c;S.ask='bkOver';setBS('');return render();
         }}
     }
-    const r2=await fetch(u+'.json',{method:'PUT',body:JSON.stringify({ts:Date.now(),nm:S.matches.length,nt:S.teams.length,teams:S.teams,matches:S.matches,cur:S.cur,sm:S.sm,pot:S.pot,sched:S.sched,bg:S.bg||null,lv:S.lv||0})});
+    const r2=await fetch(u+'.json',{method:'PUT',body:JSON.stringify({ts:Date.now(),nm:S.matches.length,nt:S.teams.length,teams:S.teams,matches:S.matches,cur:S.cur,sm:S.sm,pot:S.pot,sched:S.sched,bg:S.bg||null,tn:S.tn||'',arch:S.arch||[],lv:S.lv||0})});
     if(r2.ok)setBS('Backed up at '+new Date().toLocaleTimeString()+' ('+S.matches.length+' matches)');
     else if(r2.status===401||r2.status===403)setBS('Rejected. Paste the new rules from the Live tab into Firebase Rules and press Publish.');
     else setBS('Server error '+r2.status);
@@ -1130,7 +1243,7 @@ document.body.addEventListener('click',e=>{
   if(navigator.vibrate)navigator.vibrate(d.w?120:40);
   if(LOCK&&d.act!=='unlock')return;
   if(TRANSFER&&!['trGo','trRetry','unlock'].includes(d.act))return;
-  if(VIEW&&!(d.tab||d.act==='showMore'||d.pick||d.sm||d.act==='pdf'||d.act==='pdfShare'||d.act==='img'||d.act==='imgShare'||d.prof!==undefined))return;
+  if(VIEW&&!(d.tab||d.act==='showMore'||d.pick||d.sm||d.act==='pdf'||d.act==='pdfShare'||d.act==='img'||d.act==='imgShare'||d.act==='exp'||d.prof!==undefined))return;
   if(d.tab){S.tab=d.tab;S.pend=null;S.ask=null;S.prof=null;return commit()}
   if(d.pick){S.cur=d.pick;vsel=true;S.pend=null;S.ask=null;S.tab='match';return commit()}
   if(d.col){
@@ -1186,8 +1299,9 @@ document.body.addEventListener('click',e=>{
   if(d.act==='askNo'){S.ask=null;return commit()}
   if(d.act==='askYes'){
     const a=S.ask,m=curMatch();S.ask=null;
-    if(a==='restore'&&BKPEND){const d=norm(BKPEND);BKPEND=null;S.teams=d.teams;S.matches=d.matches;S.cur=d.cur||null;S.sm=d.sm||null;S.pot=d.pot||null;S.sched=d.sched||null;S.bg=d.bg||'';S.lv=(d.lv||0)+1;S.undo=[];S.redo=[];S.pend=null;mig();setBS('Restored from the cloud backup');say('Restored from the cloud backup');return commit()}
+    if(a==='restore'&&BKPEND){const d=norm(BKPEND);BKPEND=null;S.teams=d.teams;S.matches=d.matches;S.cur=d.cur||null;S.sm=d.sm||null;S.pot=d.pot||null;S.sched=d.sched||null;S.bg=d.bg||'';S.tn=d.tn||'';S.arch=(d.arch||[]).map(a=>norm(a));S.lv=(d.lv||0)+1;S.undo=[];S.redo=[];S.pend=null;mig();setBS('Restored from the cloud backup');say('Restored from the cloud backup');return commit()}
     if(a==='bkOver'){bkNow(false,true);return render()}
+    if(a==='delArch'){S.arch=(S.arch||[]).filter(x=>x.id!==S.askId);S.askId=null;return commit()}
     if(a==='reset'){S={teams:[],matches:[],tab:'match',cur:null,undo:[],redo:[],pend:null,sm:null};return commit()}
     if(m&&a==='resetM'){m.inn=m.inn.slice(0,2).map(x=>({bat:x.bat,bow:x.bow,balls:[]}));delete m.tie;delete m.mom;delete m.momT;m.bowler=''}
     if(m&&a==='delM'){S.matches=S.matches.filter(x=>x.id!==m.id);S.cur=null;if(S.sm===m.id)S.sm=null}
@@ -1260,6 +1374,16 @@ document.body.addEventListener('click',e=>{
   if(d.act==='trRetry')return trLoad();
   if(d.act==='showMore'){S.showAll=!S.showAll;return commit()}
   if(d.pot!==undefined){if(!d.pot)delete S.pot;else{const i=d.pot.indexOf('|');S.pot={t:d.pot.slice(0,i),n:d.pot.slice(i+1)}}return commit()}
+  if(d.act==='exp'){doExport(d.x,d.f);return}
+  if(d.act==='endAsk'){S.ask='endT';return commit()}
+  if(d.act==='endKeep')return endTournament(true);
+  if(d.act==='endClear')return endTournament(false);
+  if(d.act==='archDel'){S.ask='delArch';S.askId=d.id;return commit()}
+  if(d.act==='archDl'){
+    const a=(S.arch||[]).find(x=>x.id===d.id);if(!a)return;
+    const o={teams:a.teams,matches:a.matches,sched:a.sched,pot:a.pot,fxLegs:a.fxLegs,bg:a.bg,tn:a.name,tab:'match',cur:null,sm:null,undo:[],redo:[],pend:null,arch:[]};
+    download((a.name||'Tournament').replace(/[\\/:*?"<>|]/g,'')+' backup.json',JSON.stringify(o,null,2),'application/json');return;
+  }
   if(d.act==='addTeam'){
     const name=$('newName').value.trim();
     if(!name)return say('Enter a team name');
@@ -1300,11 +1424,12 @@ document.body.addEventListener('change',e=>{
   {const mm=/^(sd|st)-(\d+)$/.exec(id);if(mm&&S.sched){const it=S.sched.items[+mm[2]];if(it){if(mm[1]==='sd')it.date=e.target.value||it.date;else it.time=e.target.value||it.time;S.sched.items.sort(byDT);commit()}}}
   if((id==='lUrl'||id==='lCode'||id==='lPw')&&!LIVE.on){LIVE.url=$('lUrl').value.trim().replace(/\/+$/,'');LIVE.code=$('lCode').value.trim();LIVE.pw=$('lPw').value.trim();saveLive()}
   if(id==='pot'){const v=e.target.value,i=v.indexOf('|');if(i<0)delete S.pot;else S.pot={t:v.slice(0,i),n:v.slice(i+1)};commit()}
+  if(id==='tnName'){S.tn=e.target.value.trim();commit();return}
   if(id==='mom'){const m=curMatch();if(m){const v=e.target.value,i=v.indexOf('|');if(i<0){delete m.mom;delete m.momT}else{m.momT=v.slice(0,i);m.mom=v.slice(i+1)}commit()}}
   if(id==='importFile'){
     const f=e.target.files[0];if(!f)return;
     const r=new FileReader();
-    r.onload=()=>{try{S=JSON.parse(r.result);mig();commit()}catch(err){say('Invalid file')}};
+    r.onload=()=>{try{const keepA=S.arch||[];S=JSON.parse(r.result);if(!S.arch||!S.arch.length)S.arch=keepA;mig();commit()}catch(err){say('Invalid file')}};
     r.readAsText(f);
   }
 });
