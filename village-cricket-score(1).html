@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1d33">
 <title>Village Cricket Score</title>
 <style>
 body{font-family:system-ui,sans-serif;background:#0b1d33;color:#eef;margin:0;padding:12px;max-width:900px;margin:auto}
@@ -629,6 +630,44 @@ function awardsCanvases(single){
   return single?{c:k.pages[0],y:k.y}:k.pages;
 }
 
+/* ---------- Install as an app + offline ---------- */
+let DEFP=null,SWST='checking';
+if(typeof window!=='undefined'){
+  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEFP=e;try{if(typeof render==='function'&&(VIEW||S.tab==='data'))render()}catch(x){}});
+  window.addEventListener('appinstalled',()=>{DEFP=null;try{say('App installed on this phone',1);render()}catch(x){}});
+}
+const isStandalone=()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}};
+function appIcon(n){
+  const c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d');
+  x.fillStyle='#0b1d33';x.fillRect(0,0,n,n);
+  const cx=n/2,r=n*0.3;
+  x.fillStyle='#c0392b';x.beginPath();x.arc(cx,cx,r,0,Math.PI*2);x.fill();
+  x.strokeStyle='#ffffff';x.lineWidth=n*0.022;x.lineCap='round';
+  x.beginPath();x.arc(cx-r*1.05,cx,r*0.95,-0.9,0.9);x.stroke();
+  x.beginPath();x.arc(cx+r*1.05,cx,r*0.95,Math.PI-0.9,Math.PI+0.9);x.stroke();
+  x.lineWidth=n*0.014;
+  for(let i=-3;i<=3;i++){const a=i*0.22;x.beginPath();x.moveTo(cx-r*0.2,cx+Math.sin(a)*r*0.85);x.lineTo(cx+r*0.2,cx+Math.sin(a)*r*0.85);x.stroke()}
+  return c.toDataURL('image/png');
+}
+function setupPWA(){
+  try{
+    const icons=[];[192,512].forEach(n=>{const u=appIcon(n);icons.push({src:u,sizes:n+'x'+n,type:'image/png',purpose:'any'},{src:u,sizes:n+'x'+n,type:'image/png',purpose:'maskable'})});
+    const page=location.origin+location.pathname,base=page.replace(/[^\/]*$/,'');
+    const man={id:page,name:VIEW?'Cricket Live Score':(S.tn||'Village Cricket Score'),short_name:VIEW?'Live Score':((S.tn||'Cricket Score').slice(0,12)),start_url:VIEW?location.href:page,scope:base,display:'standalone',orientation:'portrait',background_color:'#0b1d33',theme_color:'#0b1d33',icons};
+    const l=document.createElement('link');l.rel='manifest';l.href=URL.createObjectURL(new Blob([JSON.stringify(man)],{type:'application/manifest+json'}));document.head.appendChild(l);
+    const a=document.createElement('link');a.rel='apple-touch-icon';a.href=appIcon(180);document.head.appendChild(a);
+  }catch(e){}
+}
+function registerSW(){
+  if(!('serviceWorker' in navigator)||!/^https?:$/.test(location.protocol)){SWST='unsupported';return}
+  navigator.serviceWorker.register('sw.js').then(()=>{SWST='ok';try{if(typeof caches!=='undefined')caches.open('vcs-cache-v1').then(c=>c.add(location.origin+location.pathname)).catch(()=>{})}catch(x){}try{if(VIEW||S.tab==='data')render()}catch(x){}}).catch(()=>{SWST='missing';try{if(VIEW||S.tab==='data')render()}catch(x){}});
+}
+function installCard(){
+  if(isStandalone())return '<div class="card"><h2>Install app</h2><div class="msg">Running as an installed app.</div></div>';
+  const off=SWST==='ok'?'<div><small class="kno">Offline mode is ready: the app opens without internet.</small></div>':SWST==='missing'?'<div><small class="kx">Offline mode is off. Upload the file <b>sw.js</b> next to this app file on GitHub.</small></div>':'';
+  return `<div class="card"><h2>Install app</h2><small>Put this app on your home screen. It opens full screen like a normal app, and keeps working without internet.</small>${DEFP?'<div class="row"><button class="green" data-act="installApp">Install app</button></div>':'<p><small>Open the Chrome menu (&#8942;) and tap <b>Install app</b> or <b>Add to Home screen</b>. On iPhone: Share, then Add to Home Screen.</small></p>'}${off}</div>`;
+}
+
 /* ---------- Sponsors strip ---------- */
 const sponsHtml=()=>{const L=VIEW?VSP:(S.spons||[]);if(!L.length)return '';return '<div class="card" style="padding:10px"><small>Sponsors</small><div class="sprow">'+L.map(x=>`<img src="${x.i}" alt="${esc(x.n||'')}" title="${esc(x.n||'')}">`).join('')+'</div></div>'};
 const sponCard=()=>`<div class="card"><h2>Sponsors (scoreboard)</h2><small>Add up to 6 sponsor logos. They show under the scoreboard, for viewers too.</small>${(S.spons||[]).map(x=>`<div class="row" style="justify-content:space-between;margin-top:6px"><span><img src="${x.i}" style="height:34px;max-width:110px;object-fit:contain;background:#fff;border-radius:6px;padding:3px;vertical-align:middle"> ${esc(x.n||'')}</span><button class="gray" data-act="spDel" data-id="${x.id}">Remove</button></div>`).join('')}<div class="row"><input id="spName" placeholder="Sponsor name (optional)" style="flex:1;min-width:150px"><button class="gray" data-act="spPick">Add logo</button></div><input type="file" id="spFile" accept="image/*" style="display:none"></div>`;
@@ -742,6 +781,7 @@ function viewMatch(v){
     <button class="green" id="mCreate" data-act="newMatch" disabled>Create Match</button></div>
     <small class="msg" id="mWarn"></small>
     <small>Max overs per bowler: leave blank for auto (overs / 5, rounded up).</small></div>`;
+  if(VIEW)h+=installCard();
   v.innerHTML=h;
 }
 
@@ -909,7 +949,7 @@ function viewData(v){
     <div class="row"><button class="green" data-act="exportJson">Download Backup (JSON)</button><label>Import backup: <input type="file" id="importFile" accept=".json"></label></div>
     <div class="row"><button class="gray" data-act="exportCsv">Download Points Table (CSV)</button></div>
     ${S.ask==='reset'?'<div class="msg">All matches and teams will be deleted. Are you sure?</div><div class="row"><button class="red" data-act="askYes">Yes, delete all</button><button class="gray" data-act="askNo">Cancel</button></div>':'<div class="row"><button class="red" data-act="reset">Delete all data (reset)</button></div>'}
-    <small>Data is saved in your browser. Download a backup before changing phones.</small></div>${tourCard()}${cloudCard()}${pinCard()}`;
+    <small>Data is saved in your browser. Download a backup before changing phones.</small></div>${installCard()}${tourCard()}${cloudCard()}${pinCard()}`;
 }
 
 function download(name,text,type){
@@ -1314,7 +1354,7 @@ document.body.addEventListener('click',e=>{
   if(navigator.vibrate)navigator.vibrate(d.w?120:40);
   if(LOCK&&d.act!=='unlock')return;
   if(TRANSFER&&!['trGo','trRetry','unlock'].includes(d.act))return;
-  if(VIEW&&!(d.tab||d.act==='showMore'||d.pick||d.sm||d.act==='pdf'||d.act==='pdfShare'||d.act==='img'||d.act==='imgShare'||d.act==='exp'||d.act==='waShare'||d.act==='waCopy'||d.prof!==undefined))return;
+  if(VIEW&&!(d.tab||d.act==='showMore'||d.pick||d.sm||d.act==='pdf'||d.act==='pdfShare'||d.act==='img'||d.act==='imgShare'||d.act==='exp'||d.act==='waShare'||d.act==='waCopy'||d.act==='installApp'||d.prof!==undefined))return;
   if(d.tab){S.tab=d.tab;S.pend=null;S.ask=null;S.prof=null;return commit()}
   if(d.pick){S.cur=d.pick;vsel=true;S.pend=null;S.ask=null;S.tab='match';return commit()}
   if(d.col){
@@ -1445,6 +1485,7 @@ document.body.addEventListener('click',e=>{
   if(d.act==='trRetry')return trLoad();
   if(d.act==='showMore'){S.showAll=!S.showAll;return commit()}
   if(d.pot!==undefined){if(!d.pot)delete S.pot;else{const i=d.pot.indexOf('|');S.pot={t:d.pot.slice(0,i),n:d.pot.slice(i+1)}}return commit()}
+  if(d.act==='installApp'){if(!DEFP)return say('Use the Chrome menu: Install app');DEFP.prompt();DEFP.userChoice.then(()=>{DEFP=null;render()},()=>{});return}
   if(d.act==='exp'){doExport(d.x,d.f);return}
   if(d.act==='waShare'||d.act==='waCopy'){
     const m=curMatch();if(!m)return;const t=scoreText(m);
@@ -1523,6 +1564,7 @@ render();
 if(VIEW){vpoll();setInterval(vpoll,4000);setInterval(vBadge,10000)}else if(!TRANSFER){if(LIVE.on&&!LIVE.recv&&!LIVE.adm){LIVE.adm=rnd(16);saveLive()}push(true);upAssets()}
 if(!VIEW){setInterval(hvPoll,5000);setInterval(hbTick,30000)}
 if(typeof window!=='undefined')window.addEventListener('hashchange',()=>location.reload());
+setupPWA();registerSW();
 </script>
 </body>
 </html>
