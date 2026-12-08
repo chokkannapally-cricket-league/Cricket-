@@ -903,10 +903,10 @@ function qualified(list){
 }
 function viewPoints(v){
   const list=standings(),Q=qualified(list),lmL=leagueList(),dn=lmL.filter(x=>matchInfo(x).done).length;
-  const rows=list.map((r,i)=>`<tr class="${i<4?'pt-q':''}${i===3&&list.length>4?' pt-line':''}"><td class="pr-rank">${i+1}</td><td class="pr-team" style="border-left:5px solid ${tc(r.id)}"><div class="pr-n">${dot(r.id)}${esc(r.n)}${Q.has(r.id)?'<span class="qb">Q</span>':''}</div><div class="pr-f">${r.f.slice(-5).map(x=>`<span class="fm fm-${x}">${x}</span>`).join('')}</div></td><td class="num">${r.p}</td><td class="num kno">${r.w}</td><td class="num kout">${r.l}</td><td class="num kx">${r.t}</td><td class="num kd">${r.nr}</td><td class="num ${r.nrr>=0?'ksr':'kout'}">${r.nrr.toFixed(2)}</td><td class="num"><span class="ptpill">${r.pts}</span></td></tr>`).join('');
-  v.innerHTML=`<div class="card"><h2>Points Table</h2><small>League matches finished: ${dn} of ${Math.max(leagueTotal(),lmL.length)}</small>
-    <table class="ptb"><tr><th>#</th><th>Team</th><th class="num">P</th><th class="num">W</th><th class="num">L</th><th class="num">T</th><th class="num">NR</th><th class="num">NRR</th><th class="num">Pts</th></tr>${rows}</table>
-    <div class="legend"><div><span class="fm fm-W">W</span><span class="fm fm-L">L</span><span class="fm fm-T">T</span><span class="fm fm-N">N</span> last 5 results (win, loss, tie, no result)</div><div>Win = 2 points. Tie = 1 point each. No result (NR) = 1 point each, and it is not counted in NRR.</div><div>Green rows = top 4 (playoff places). <span class="qb">Q</span> = qualified.</div></div>${expBtns('points')}</div>`;
+  v.innerHTML=`<div class="card"><h2>Points Table (League)</h2><table>
+    <tr><th>#</th><th>Team</th><th class="num">P</th><th class="num">W</th><th class="num">L</th><th class="num">T</th><th class="num">NR</th><th class="num">NRR</th><th class="num">Pts</th></tr>
+    ${list.map((r,i)=>`<tr><td>${i+1}</td><td>${dot(r.id)}${esc(r.n)}${Q.has(r.id)?'<span class="qb">Q</span>':''}</td><td class="num">${r.p}</td><td class="num kno">${r.w}</td><td class="num kout">${r.l}</td><td class="num kx">${r.t}</td><td class="num kd">${r.nr}</td><td class="num ${r.nrr>=0?'ksr':'kout'}">${r.nrr.toFixed(2)}</td><td class="num kp">${r.pts}</td></tr>`).join('')}
+    </table><small>Win = 2 points, tie = 1 point each (a Super Over winner gets 2), no result (NR) = 1 point each. Only league matches count. <span class="qb">Q</span> = qualified for the playoffs (top 4). League matches finished: ${dn} of ${Math.max(leagueTotal(),lmL.length)}.</small>${expBtns('points')}</div>`;
 }
 function pointsCanvases(single){
   const k=cvKit(single),W=k.W,M=k.M,list=standings(),Q=qualified(list),lmL=leagueList(),dn=lmL.filter(x=>matchInfo(x).done).length;
