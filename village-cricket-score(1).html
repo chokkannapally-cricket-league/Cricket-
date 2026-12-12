@@ -115,6 +115,21 @@ button.r0{background:#5d6d7e}button.r1{background:#16a085}button.r2{background:#
 button.xw{background:#d68910}button.xn{background:#ba4a00}button.xb{background:#148f77}button.xl{background:#5b7aa6}button.ro{background:#922b21}button.rt{background:#7f8c8d}button.un{background:#e67e22}button.rd{background:#1abc9c}
 .capb{display:inline-block;background:#f4d03f;color:#222;border-radius:50%;min-width:18px;height:18px;line-height:18px;text-align:center;font-weight:800;font-size:.7rem;padding:0 3px;vertical-align:1px}
 .tmr{border-top:1px solid #24466b;padding:8px 0}.rs{display:inline-block;padding:2px 9px;border-radius:10px;font-weight:800;font-size:.75rem;color:#fff;margin-right:2px}.rs-W{background:#27ae60}.rs-L{background:#c0392b}.rs-T{background:#d68910}.rs-N{background:#7f8c8d}.rs-live{background:#c0392b}.rs-up{background:#2e86de}
+.score{position:relative}
+.score.sf-four{animation:sf4 1.8s ease-out}
+@keyframes sf4{0%{transform:scale(1)}20%{transform:scale(1.3) rotate(-2deg);color:#5dade2;text-shadow:0 0 18px #2e86de}60%{transform:scale(1.08);color:#5dade2}100%{transform:none}}
+.score.sf-six{animation:sf6 2.2s ease-out}
+@keyframes sf6{0%{transform:scale(1)}15%{transform:scale(1.55) rotate(3deg);color:#d2a8ff;text-shadow:0 0 26px #8e44ad,0 0 50px #8e44ad}60%{transform:scale(1.12);color:#d2a8ff}100%{transform:none}}
+.score.sf-wkt{animation:sfw 1.8s ease-out}
+@keyframes sfw{0%,100%{transform:none}10%{transform:translateX(-14px);color:#ff6b5e}20%{transform:translateX(14px);color:#ff6b5e}30%{transform:translateX(-10px);color:#ff6b5e}40%{transform:translateX(10px)}50%{transform:translateX(-6px)}70%{color:#ff6b5e}}
+.score small.sf-dot{display:inline-block;animation:sfd 1.6s ease-out}
+@keyframes sfd{0%{transform:scale(1)}25%{transform:scale(1.5);color:#f5b041}100%{transform:scale(1)}}
+.sft{position:absolute;right:0;top:-4px;font-size:1.3rem;font-weight:900;pointer-events:none;animation:sfup 2s ease-out forwards}
+.sft-four{color:#5dade2}.sft-six{color:#d2a8ff;font-size:1.6rem}.sft-wkt{color:#ff6b5e;font-size:1.6rem}.sft-dot{color:#f5b041;font-size:1.1rem;animation:sfdrop 1.8s ease-out forwards}
+@keyframes sfup{0%{transform:translateY(10px) scale(.4);opacity:0}20%{transform:translateY(-6px) scale(1.2);opacity:1}100%{transform:translateY(-44px) scale(1);opacity:0}}
+@keyframes sfdrop{0%{transform:translateY(-34px);opacity:0}30%{transform:translateY(0);opacity:1}45%{transform:translateY(-12px)}60%{transform:translateY(0)}100%{transform:translateY(6px);opacity:0}}
+.chip.chipPop{animation:chp 1.2s ease-out}@keyframes chp{0%{transform:scale(2.2);box-shadow:0 0 14px #ffd166}100%{transform:none}}
+.fx-sit{background:linear-gradient(135deg,#d81b60,#ff9800)}.fx-dot{background:linear-gradient(135deg,#34495e,#5d6d7e)}
 </style>
 </head>
 <body>
@@ -891,6 +906,28 @@ function tourCard(){
 const pdfName=m=>((nm(m.a)+' vs '+nm(m.b)+' '+STG[m.stage||'league']).replace(/[\\/:*?"<>|]/g,'').trim()||'match');
 
 /* ---------- Views ---------- */
+let SFX=null;
+function scoreFx(){
+  if(S.tab!=='match'){SFX=null;return}
+  const m=curMatch();if(!m||noPlay(m)){SFX=null;return}
+  let mi;try{mi=matchInfo(m)}catch(e){SFX=null;return}
+  const arr=m.inn[mi.cur].balls,n=arr.length,key=m.id+'|'+mi.cur,prev=SFX;
+  SFX={key,n,k:prev&&prev.key===key&&prev.n===n?prev.k:'',t:prev&&prev.key===key&&prev.n===n?prev.t:0};
+  let kind=SFX.k;
+  if(prev&&prev.key===key&&n>prev.n&&n-prev.n<=3){
+    const b=arr[n-1];
+    if(b.w&&b.w!=='ret')kind='wkt';else if(b.t==='run'&&b.r===6)kind='six';else if(b.t==='run'&&b.r===4)kind='four';else if(b.t==='run'&&!b.r&&!b.w)kind='dot';else kind='';
+    SFX.k=kind;SFX.t=Date.now();
+  }else if(!(kind&&Date.now()-SFX.t<1800))return;
+  if(!kind)return;
+  const el=document.querySelector('.score');if(!el)return;
+  const b=arr[n-1];
+  const tag=document.createElement('span');tag.className='sft sft-'+kind;
+  tag.innerHTML=kind==='wkt'?'&#128165; W':kind==='dot'?'&#9899; dot':kind==='six'?'+6 &#128640;':'+4 &#127951;';
+  if(kind==='dot'){const sm=el.querySelector('small');if(sm)sm.classList.add('sf-dot');el.appendChild(tag)}
+  else{el.classList.add('sf-'+kind);el.appendChild(tag)}
+  const ch=document.querySelectorAll('.bw .chip');if(ch.length)ch[ch.length-1].classList.add('chipPop');
+}
 const TABC={match:'#2e86de',teams:'#e67e22',fix:'#8e44ad',points:'#16a085',play:'#c0392b',ms:'#b7950b',stats:'#27ae60',data:'#7f8c8d',live:'#d81b60'};
 function render(){
   if(LOCK)return lockScreen();
@@ -903,6 +940,7 @@ function render(){
   if(VIEW)vBadge();
   ({match:viewMatch,teams:VIEW?viewTeamsV:viewTeams,fix:viewFix,points:viewPoints,play:viewPlay,ms:viewMS,stats:viewStats,data:viewData,live:viewLive})[S.tab]($('view'));
   if(VIEW)setTimeout(vPhotos,0);
+  try{scoreFx()}catch(e){}
 }
 
 function ballCard(m,cur){
@@ -1092,7 +1130,20 @@ const FXL={
   nb:['NO BALL! Free hit coming up','NO BALL! The bowler stepped over the line','NO BALL! The line is not your friend','NO BALL! The umpire says: back to your mark','NO BALL! The batter is smiling already','NO BALL! Free hit, free dreams','NO BALL! The foot said hello to the crease','NO BALL! One more ball, one more chance','NO BALL! The batter is doing a happy dance','NO BALL! The bowler needs spectacles for the line','NO BALL! Over the line, over the budget','NO BALL! The bowler stepped out for a walk'],
   maiden:['MAIDEN OVER! Not a single run','MAIDEN! The bowler is on fire','MAIDEN! The batter is sweating, the bowler is smiling','MAIDEN! Six dots, zero runs, full drama','MAIDEN! The scoreboard took a nap','MAIDEN! Pressure cooker is on','MAIDEN! Not even a single for the batters','MAIDEN! The bowler deserves a samosa','MAIDEN! The batters forgot how to score','MAIDEN! Dot dot dot dot dot dot','MAIDEN! Over motham silent ga undi','MAIDEN! The fielders are bored of fielding','MAIDEN! Calm down and enjoy the dots'],
   nbat:['Hope he brought his bat','Helmet on, nerves off','Ready to score, or to sit?','Walking like a hero','Let the show begin','Tying his shoe laces slowly','Gloves checked, courage checked','Chai finish chesi vachadu','Hero or zero? Let us see','The crowd goes wild','Taking guard like a pro','Pressure? What pressure!','Fans are praying for runs','Bat ready, heart beating fast'],
-  nbowl:['Running in with a plan','Hope he remembers the line and length','New bowler, new hope','Sleeves up, game face on','Wants a wicket, wants it now','Trying not to bowl a wide','Fielders, get ready!','Bowler is ready, batter is nervous','Let the fireworks begin','Ball polished, plan ready','Hopes to bowl a maiden','Cap given to the umpire, chest out','Over start, tension start']
+  nbowl:['Running in with a plan','Hope he remembers the line and length','New bowler, new hope','Sleeves up, game face on','Wants a wicket, wants it now','Trying not to bowl a wide','Fielders, get ready!','Bowler is ready, batter is nervous','Let the fireworks begin','Ball polished, plan ready','Hopes to bowl a maiden','Cap given to the umpire, chest out','Over start, tension start'],
+  dot:['Dot ball! Bat undi, ball undi, run matram ledu','Dot! Scoreboard ki kuda bore kodtundi','Dot ball! Bowler navvutunnadu, batter alochistunnadu','Dot! Batter ki ball kanapadalledu anukunta','Dot ball! Run kosam wait chestunnam, inka dorakaledu','Dot! Keeper chala happy, gloves lo ball padindi','Dot ball! Batter ippudu statue laaga nilabadadu','Dot! Ee roju ball ki bat ki friendship ledu','Dot ball! Run ledu, tension matram undi','Dot! Bowler: nenu bowling chestha, nuvvu choodu','Dot ball! Zero run, hundred percent drama','Dot! Batter next ball lo kottesta ani plan lo unnadu','Dot ball! Fielders ki rest, batter ki test','Dot! Chai thaagi vachelopu ee ball ayipoyindi','Dot ball! Bat tho gaali ni matrame kottadu','Dot! Scorer pen ki kuda break dorikindi','Dot ball! Ball ki bat ki handshake ayyindi, run ivvaledu'],
+  start:['Match modalaindi! Chai, samosa ready pettukondi, ika tension start','Andaru seats lo kurchondi, first ball ki ready ga undandi','Mic check ayyindi, ippudu asalu kadha modalu'],
+  early:['Modatilone wicket! Batter ki warm-up kuda avvaledu ra','Start lone shock! Pavilion lo andaru shock lo unnaru','Idi trailer anukunte, trailer lone interval vachesindi'],
+  wk2:['Varusaga wickets! Pavilion lo queue ki token system pettali','Entha speed ga vachado antha speed ga velladu, fast delivery!','Jaldi vachadu, jaldi poyadu, ade express service','Pavilion door ki revolving door pettali, vachi povadaniki'],
+  collapse:['Collapse! Batting line-up sandcastle laaga kuppakulindi','Wickets vaana laaga padutunnayi, umbrella teesukoni randi','Pavilion ki traffic jam! Door daggara andaru okesari'],
+  dot3:['Moodu dots varusaga! Batter ki bat undi kani mood ledu','Hat-trick of dots! Bowler ki chappatlu kottandi','Run kosam wait chestunte, inka dots vastune unnayi','Moodu dots ayyayi, ika interval ki time undi'],
+  dot5:['Aidhu dots varusaga! Scoreboard nidra potundi','Batter ni choosthe lift lo struck ayinattu undi','Pressure cooker whistle ika vachesthundi','Run kosam entha vethikina dorakadu, ATM lo cash ayipoyinattu'],
+  half:['Half time! Match ippude interesting avvabothundi','Aadha overs ayipoyayi, aadha tension ayyindi, migilindi mundu undi','Ippudu daaka trailer, asalu cinema ippude'],
+  last:['Last over! Gundelu lo drums vaasthunnayi','Last over start, andaru nakhaalu kariginchandi','Last over lo tension ki GST kuda extra'],
+  close:['Match edge lo undi! Gundelu pattukondi','Ee match chusthe BP tablets vesukovali','Winning ki entha daggara, ante nakalu inka migalaledu','Climax lo twist! Director cheyyalsina pani cricket chesthundi'],
+  bigover:['Ee over lo bowler ki chukkalu chupinchaaru, Pokiri style mass!','Over lo runs vaana laaga kuripayi, scorer pen lo ink ayipoyindi','Bowler ki ippude birthday gift chala icharu, return gift kuda kavali'],
+  six2:['Rendu sixers ee over lo! Ball ki visa kuda avvadam ledu','Sixer ki sixer! Boundary rope ki rest ledu','Mass batting! Bowler ki mass warning icharu, Baahubali style'],
+  won:['Gelichina team ki biryani, odipoina team ki perugannam','Match ayipoyindi, ippudu asalu match: biryani fight','Winners ki claps, losers ki chai, next time inka manchiga']
 };
 const FXLAST={};let FXBAG={};
 try{FXBAG=JSON.parse(localStorage.getItem('cricket-fxbag')||'{}')||{}}catch(e){FXBAG={}}
@@ -1109,7 +1160,7 @@ function fxPick(cat){
   return t;
 }
 let FXQ=[],FXBUSY=false;
-function fxAnim(e){FXQ.push(e);if(FXQ.length>6)FXQ.shift();fxAnimPump()}
+function fxAnim(e){FXQ.push(e);while(FXQ.length>3){const i=FXQ.findIndex(x=>(x.p||0)<2);FXQ.splice(i<0?0:i,1)}fxAnimPump()}
 function fxAnimPump(){
   if(FXBUSY||!FXQ.length)return;FXBUSY=true;
   const e=FXQ.shift();e.ms=3000;let b=document.getElementById('fxbox');if(!b){b=document.createElement('div');b.id='fxbox';document.body.appendChild(b)}
@@ -1125,7 +1176,7 @@ const VPR={};
 function fxSnap(){
   const m=curMatch();if(!m||noPlay(m))return null;
   const mi=matchInfo(m),st=mi.st;
-  return {mid:m.id,cur:mi.cur,done:mi.done,logLen:st.log.length,fowLen:st.fow.length,sk:st.striker,ns:st.ns,bowler:m.bowler||'',balls:m.inn.reduce((a,i)=>a+i.balls.length,0)};
+  return {mid:m.id,cur:mi.cur,done:mi.done,logLen:st.log.length,fowLen:st.fow.length,sk:st.striker,ns:st.ns,bowler:m.bowler||'',balls:m.inn.reduce((a,i)=>a+i.balls.length,0),inb:m.inn[mi.cur].balls.length,legal:st.legal,runs:st.runs};
 }
 function fxDetect(prev){
   if(!VIEW||!prev||!fxOn()||document.hidden)return;
@@ -1153,12 +1204,42 @@ function fxDetect(prev){
         else if(x.k==='x'&&/NO BALL/.test(x.t))add(1,'fx-out','&#128293;',fxPick('nb'),'',2400);
       });
     }
+    {
+      const arr=m.inn[mi.cur].balls,n=arr.length,pn=prev.inb||0;
+      if(n>pn&&n-pn<=6){
+        const isW=b=>b.w&&b.w!=='ret',isDot=b=>b.t==='run'&&!b.r&&!b.w,isX=b=>b.t==='wd'||b.t==='nb';
+        const leg=mi.st.legal,pl=prev.legal||0,last=arr[n-1],sit=[];
+        if(n-pn<=3&&arr.slice(pn).some(isDot))add(1,'fx-dot','&#129393;',fxPick('dot'),'Dot ball',3000);
+        let c=0;for(let k=n-1;k>=0;k--){const b=arr[k];if(isX(b))continue;if(isW(b))c++;else break}
+        const l12=arr.filter(b=>!isX(b)).slice(-12).filter(isW).length;
+        if(last&&isW(last)){
+          if(l12===3&&c<3)sit.push(['collapse','&#128128;']);
+          else if(c===2)sit.push(['wk2','&#127939;']);
+          if(mi.st.wk===1&&leg<=12)sit.push(['early','&#128561;']);
+        }
+        if(mi.cur===1){
+          const need=mi.R[0].st.runs+1-mi.st.runs,left=m.overs*6-leg,pneed=mi.R[0].st.runs+1-(prev.runs||0),pleft=m.overs*6-pl;
+          if(need>0&&need<=8&&left<=6&&!(pneed<=8&&pleft<=6))sit.push(['close','&#128293;']);
+        }
+        if(mi.cur<2&&m.overs>=2){const lo=(m.overs-1)*6;if(pl<lo&&leg>=lo)sit.push(['last','&#9200;&#65039;'])}
+        {let ds=0;for(let k=n-1;k>=0;k--){const b=arr[k];if(isX(b))continue;if(isDot(b))ds++;else break}
+         if(last&&isDot(last)){if(ds===5)sit.push(['dot5','&#128564;']);else if(ds===3)sit.push(['dot3','&#129398;'])}}
+        if(last&&last.t==='run'&&last.r===6){
+          let L=0,oi=[];arr.forEach(b=>{oi.push(Math.floor(L/6));if(b.t==='run'||b.t==='bye'||b.t==='lb')L++});
+          if(arr.filter((b,k)=>oi[k]===oi[n-1]&&b.t==='run'&&b.r===6).length>=2)sit.push(['six2','&#128165;']);
+        }
+        if(nw.some(x=>x.k==='ov'&&(+((/: (\d+) run/.exec(x.t)||[])[1])||0)>=14))sit.push(['bigover','&#128560;']);
+        if(mi.cur===0&&m.overs>=4){const half=m.overs*3;if(pl<half&&leg>=half)sit.push(['half','&#8987;'])}
+        if(prev.balls===0&&mi.cur===0)sit.push(['start','&#127916;']);
+        if(sit.length)add(2,'fx-sit',sit[0][1],fxPick(sit[0][0]),'',3000);
+      }
+    }
     if(prev.balls>0&&nw.length<=10){
       [st.striker,st.ns].filter(Boolean).forEach(n=>{if(n!==prev.sk&&n!==prev.ns)add(1,'fx-new','&#127951;',n+' walks in',fxPick('nbat'),3000)});
       if(m.bowler&&m.bowler!==prev.bowler)add(1,'fx-new','&#127923;',m.bowler+' into the attack',fxPick('nbowl'),3000);
     }
   }
-  if(mi.done&&!prev.done)add(3,'fx-over','&#127942;','MATCH OVER',mi.result,5200,'&#127942;');
+  if(mi.done&&!prev.done){add(3,'fx-over','&#127942;','MATCH OVER',mi.result,3000,'&#127942;');add(2,'fx-sit','&#127835;',fxPick('won'),'',3000)}
   while(E.length>4){const i=E.findIndex(e=>e.p===1);if(i<0)E.shift();else E.splice(i,1)}
   E.forEach(fxAnim);
 }
