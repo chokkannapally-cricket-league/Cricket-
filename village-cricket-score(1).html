@@ -870,7 +870,7 @@ function render(){
   const tabs={match:'Match',teams:'Teams',fix:'Fixtures',points:'Points Table',play:'Playoffs',ms:'Match Stats',stats:'Player Stats',data:'Backup',live:'Live'};
   if(VIEW)for(const k of ['teams','data','live'])delete tabs[k];
   if(S.hideFx){delete tabs.fix;if(S.tab==='fix')S.tab='match'}
-  $('app').innerHTML='<h1>Village Cricket Score'+(VIEW?' <small class="msg">Live view</small>':LIVE.on?' <small class="msg">&#9679; LIVE</small>':'')+'</h1>'+(S.tn?'<div class="msg" style="font-size:.95rem">'+esc(S.tn)+'</div>':'')+(VIEW?'<div><span id="vlv" class="vb off">Checking...</span> <small id="vst">'+esc(VST)+'</small></div>':'')+'<div class="row">'+Object.keys(tabs).map(t=>`<button class="${S.tab===t?'on':''}" data-tab="${t}">${tabs[t]}</button>`).join('')+'</div><div id="view"></div>';
+  $('app').innerHTML='<h1>Village Cricket Score'+(VIEW?' <small class="msg">Live view</small>':LIVE.on?' <small class="msg">&#9679; LIVE</small>':'')+'</h1>'+(S.tn?'<div class="msg" style="font-size:.95rem">'+esc(S.tn)+'</div>':'')+tHeader()+(VIEW?'<div><span id="vlv" class="vb off">Checking...</span> <small id="vst">'+esc(VST)+'</small></div>':'')+'<div class="row">'+Object.keys(tabs).map(t=>`<button class="${S.tab===t?'on':''}" data-tab="${t}">${tabs[t]}</button>`).join('')+'</div><div id="view"></div>';
   if(VIEW)vBadge();
   ({match:viewMatch,teams:viewTeams,fix:viewFix,points:viewPoints,play:viewPlay,ms:viewMS,stats:viewStats,data:viewData,live:viewLive})[S.tab]($('view'));
   if(VIEW)setTimeout(vPhotos,0);
@@ -1237,10 +1237,10 @@ function viewStats(v){
 }
 
 function viewData(v){
-  v.innerHTML=`<div class="card"><h2>Tabs</h2><small>Keep your schedule outside the app? Hide the Fixtures tab (it is hidden for viewers too). You can show it again here any time.</small><div class="row"><button class="gray" data-act="toggleFx">${S.hideFx?'Show Fixtures tab':'Hide Fixtures tab'}</button></div></div><div class="card"><h2>Backup & Export</h2>
+  v.innerHTML=`${tMgrCard()}<div class="card"><h2>Tabs</h2><small>Keep your schedule outside the app? Hide the Fixtures tab (it is hidden for viewers too). You can show it again here any time.</small><div class="row"><button class="gray" data-act="toggleFx">${S.hideFx?'Show Fixtures tab':'Hide Fixtures tab'}</button></div></div><div class="card"><h2>Backup & Export</h2>
     <div class="row"><button class="green" data-act="exportJson">Download Backup (JSON)</button><label>Import backup: <input type="file" id="importFile" accept=".json"></label></div>
     <div class="row"><button class="gray" data-act="exportCsv">Download Points Table (CSV)</button></div>
-    ${S.ask==='reset'?'<div class="msg">All matches and teams will be deleted. Are you sure?</div><div class="row"><button class="red" data-act="askYes">Yes, delete all</button><button class="gray" data-act="askNo">Cancel</button></div>':'<div class="row"><button class="red" data-act="reset">Delete all data (reset)</button></div>'}
+    ${S.ask==='reset'?'<div class="msg">All matches and teams of this tournament will be deleted. Your other tournaments are not touched. Are you sure?</div><div class="row"><button class="red" data-act="askYes">Yes, delete all</button><button class="gray" data-act="askNo">Cancel</button></div>':'<div class="row"><button class="red" data-act="reset">Delete all data (reset)</button></div>'}
     <small>Data is saved in your browser. Download a backup before changing phones.</small></div>${installCard()}${tourCard()}${cloudCard()}${pinCard()}`;
 }
 
@@ -1254,6 +1254,47 @@ let LIVE=VIEW?{}:(()=>{try{return JSON.parse(localStorage.getItem(LC))||{}}catch
 LIVE.st=LIVE.on?'Starting...':'Not live';
 let PHT=null,VPH={},VTP={},VSP=[],VHB=0,VKEY='',VCH=Date.now(),VT0=Date.now(),VSEEN=0,VSTOP=false,VST='Connecting...',vsel=false,vlast='',pt,pr,VLOGOS={},VBG='',vlv,vprev={};
 const saveLive=()=>{try{localStorage.setItem(LC,JSON.stringify({url:LIVE.url,code:LIVE.code,pw:LIVE.pw,base:LIVE.base,adm:LIVE.adm,recv:LIVE.recv,on:LIVE.on,bkd:LIVE.bkd,hv:LIVE.hv,moved:LIVE.moved}))}catch(e){}};
+const liveObj=()=>({url:LIVE.url,code:LIVE.code,pw:LIVE.pw,base:LIVE.base,adm:LIVE.adm,recv:LIVE.recv,on:LIVE.on,bkd:LIVE.bkd,hv:LIVE.hv,moved:LIVE.moved});
+/* ---------- Multiple tournaments (each one keeps its own data and live link) ---------- */
+const TL='vc-tlist',TA='vc-active',TP='vc-t-';
+let TGEN=0,TNEW=false,TDEL=null;
+function tList(){try{const a=JSON.parse(localStorage.getItem(TL));if(Array.isArray(a)&&a.length)return a}catch(e){}return null}
+const tActive=()=>{try{return localStorage.getItem(TA)||'t0'}catch(e){return 't0'}};
+function tInit(){if(VIEW||TRANSFER)return;if(!tList()){try{localStorage.setItem(TL,JSON.stringify([{id:'t0',name:S.tn||'My tournament'}]));localStorage.setItem(TA,'t0')}catch(e){}}}
+tInit();
+function tGo(id,fresh){
+  const l=tList()||[],cur=tActive();
+  if(id===cur&&!fresh)return false;
+  try{
+    save();saveLive();
+    const e=l.find(x=>x.id===cur);if(e&&S.tn)e.name=S.tn;
+    localStorage.setItem(TP+cur,JSON.stringify({S,L:liveObj()}));
+    localStorage.setItem(TL,JSON.stringify(l));
+  }catch(e){say('Not enough phone storage to keep both tournaments. Download a backup and delete old data first.');return false}
+  let snap=fresh;
+  if(!snap){try{snap=JSON.parse(localStorage.getItem(TP+id))}catch(e){snap=null}}
+  if(!snap||!snap.S){try{localStorage.removeItem(TP+cur)}catch(e){}say('Could not open that tournament');return false}
+  clearTimeout(pt);clearTimeout(pr);TGEN++;
+  S=snap.S;LIVE=Object.assign({},snap.L||{});LIVE.st=LIVE.on?'Starting...':'Not live';
+  try{localStorage.setItem(KEY,JSON.stringify(S));saveLive();localStorage.setItem(TA,id);localStorage.removeItem(TP+id)}catch(e){}
+  VPOLL={};TNEW=false;TDEL=null;mig();
+  render();push(true);upAssets();
+  return true;
+}
+function tHeader(){
+  if(VIEW)return '';
+  const l=tList()||[],a=tActive();
+  return '<div class="row"><select id="tSel">'+l.map(x=>`<option value="${x.id}" ${x.id===a?'selected':''}>${esc(x.id===a?(S.tn||x.name):x.name)}</option>`).join('')+'</select><button class="gray" data-act="tNew">+ New tournament</button></div>'+(TNEW?tNewCard():'');
+}
+function tNewCard(){
+  return `<div class="card"><h2>New tournament</h2><small>Starts a fresh tournament with its own teams, matches, schedule and live link. Your other tournaments stay safe and never mix.</small><div class="row"><input id="ntName" placeholder="Tournament name, e.g. Rampur Cup 2027" style="width:100%;box-sizing:border-box"></div><div class="row"><label><input type="checkbox" id="ntCopy"> Copy teams and players from the open tournament</label></div><div class="row"><button class="green" data-act="tCreate">Create</button><button class="gray" data-act="tCancel">Cancel</button></div></div>`;
+}
+function tMgrCard(){
+  const l=tList()||[],a=tActive();
+  return `<div class="card"><h2>Tournaments</h2><small>Each tournament keeps its own teams, matches, schedule, photos and live link. They never mix. Switch from the list at the top of the screen.</small>`+
+    l.map(x=>x.id===a?`<div class="row"><input id="tRn" value="${esc(S.tn||x.name)}" style="flex:1;min-width:140px"><button class="green" data-act="tRename">Rename</button><small>(open now)</small></div>`:`<div class="row"><span style="flex:1;min-width:120px">${esc(x.name)}</span><button class="gray" data-act="tOpen" data-id="${x.id}">Open</button>${TDEL===x.id?`<button class="red" data-act="tDelYes" data-id="${x.id}">Yes, delete</button><button class="gray" data-act="tDelNo">No</button>`:`<button class="red" data-act="tDel" data-id="${x.id}">Delete</button>`}</div>`).join('')+
+    `<small>Backup and Cloud backup below are for the open tournament only.</small></div>`;
+}
 const setLS=t=>{LIVE.st=t;const e=document.getElementById('liveSt');if(e)e.textContent=t};
 const liveLink=()=>location.href.split('#')[0]+'#v='+encodeURIComponent(LIVE.code)+'&db='+encodeURIComponent(LIVE.url);
 const RULES=`{
@@ -1287,10 +1328,12 @@ function imgFile(file,max,type,q,square,cb){
 }
 async function upAssets(){
   if(!LIVE.on||VIEW)return;
+  const gen=TGEN;
   const logos={};S.teams.forEach(t=>{if(t.logo)logos[t.id]=t.logo});
   const phs={},tps={};S.teams.forEach(t=>{if(t.photo)tps[t.id]=t.photo;const ks=Object.keys(t.photos||{});if(ks.length){phs[t.id]={};ks.forEach(n=>{phs[t.id][pk(n)]=t.photos[n]})}});
   try{
     const r=await fetch(LIVE.url+'/live/'+encodeURIComponent(LIVE.code)+'.json',{method:'PATCH',body:JSON.stringify({key:LIVE.pw,assets:{logos:Object.keys(logos).length?logos:null,photos:Object.keys(phs).length?phs:null,tphotos:Object.keys(tps).length?tps:null,bg:S.bg||null,spons:(()=>{const o={};(S.spons||[]).forEach((x,i)=>{o[x.id]={n:x.n||'',i:x.i,o:i}});return Object.keys(o).length?o:null})()}})});
+    if(gen!==TGEN)return;
     if(!r.ok)say('Could not upload the images. Check the database rules in the Live tab.');
   }catch(e){}
 }
@@ -1355,13 +1398,16 @@ async function pubDecode(d){
 function push(now){if(!LIVE.on||VIEW)return;clearTimeout(pt);pt=setTimeout(doPush,now?0:500)}
 const retry=()=>{clearTimeout(pr);pr=setTimeout(()=>push(true),6000)};
 async function doPush(){
+  const gen=TGEN;
   setLS('Syncing...');
   try{
     const core={teams:S.teams.map(({logo,photos,photo,...t})=>t),matches:S.matches,cur:S.cur,sm:S.sm,pot:S.pot,sched:S.sched,tn:S.tn||'',hfx:S.hideFx?1:0};
     let pub=null;
     if(typeof CompressionStream!=='undefined'){try{pub={z:await zipStr(JSON.stringify(core)),lv:S.lv||0,plv:S.plv||0,ts:Date.now()}}catch(e){pub=null}}
     if(!pub)pub=Object.assign({},core,{lv:S.lv||0,plv:S.plv||0,ts:Date.now()});
+    if(gen!==TGEN)return;
     const r=await fetch(LIVE.url+'/live/'+encodeURIComponent(LIVE.code)+'.json',{method:'PATCH',body:JSON.stringify({key:LIVE.pw,...(LIVE.adm?{admin:LIVE.adm}:{}),pub})});
+    if(gen!==TGEN)return;
     if(r.ok)setLS('Live - synced at '+new Date().toLocaleTimeString());
     else if(r.status===401||r.status===403){if(LIVE.hv||LIVE.recv)return moved();LIVE.on=false;saveLive();setLS('Rejected. This match code is already used with another password (this happens after a handover: take over by link, or use a new code), or the database rules are not published. Live stopped.');render()}
     else{setLS('Server error '+r.status+' - retrying');retry()}
@@ -1792,11 +1838,32 @@ document.body.addEventListener('click',e=>{
     localStorage.removeItem(PK);say('PIN removed');return render();
   }
   if(d.act==='pinLock'){try{sessionStorage.removeItem('vcs-open')}catch(e){}LOCK=true;return render()}
+  if(d.act==='tNew'){TNEW=true;return render()}
+  if(d.act==='tCancel'){TNEW=false;return render()}
+  if(d.act==='tCreate'){
+    const name=($('ntName').value||'').trim();if(!name)return say('Enter a tournament name');
+    const copy=$('ntCopy')&&$('ntCopy').checked,l=tList()||[],id=uid();
+    l.push({id,name});try{localStorage.setItem(TL,JSON.stringify(l))}catch(e){}
+    const fresh={S:{teams:copy?JSON.parse(JSON.stringify(S.teams)):[],matches:[],tab:'match',cur:null,undo:[],redo:[],pend:null,sm:null,tn:name},L:{url:LIVE.url||'',on:false}};
+    if(!tGo(id,fresh)){try{localStorage.setItem(TL,JSON.stringify(l.filter(x=>x.id!==id)))}catch(e){}return}
+    say('New tournament started',1);return;
+  }
+  if(d.act==='tOpen'){if(tGo(d.id))say('Opened',1);return}
+  if(d.act==='tRename'){const n=($('tRn').value||'').trim();if(!n)return say('Enter a name');S.tn=n;const l=tList()||[],e=l.find(x=>x.id===tActive());if(e){e.name=n;try{localStorage.setItem(TL,JSON.stringify(l))}catch(er){}}return commit()}
+  if(d.act==='tDel'){TDEL=d.id;return render()}
+  if(d.act==='tDelNo'){TDEL=null;return render()}
+  if(d.act==='tDelYes'){
+    const l=(tList()||[]).filter(x=>x.id!==d.id);
+    if(d.id===tActive()||!l.length)return say('Open another tournament first');
+    try{localStorage.setItem(TL,JSON.stringify(l));localStorage.removeItem(TP+d.id)}catch(e){}
+    TDEL=null;say('Tournament deleted');return render();
+  }
   if(d.act==='liveOn'){
     const url=$('lUrl').value.trim().replace(/\/+$/,''),code=$('lCode').value.trim(),pw=$('lPw').value.trim();
     if(!/^https:\/\/[^\s]+$/.test(url))return say('Enter the Firebase database URL (starts with https://)');
     if(!/^[A-Za-z0-9_-]{3,30}$/.test(code))return say('Match code: 3-30 letters or numbers, no spaces');
     if(pw.length<4)return say('Password must be at least 4 characters');
+    {const cur=tActive(),dup=(tList()||[]).find(x=>{if(x.id===cur)return false;try{const o=JSON.parse(localStorage.getItem(TP+x.id));return o&&o.L&&o.L.code&&String(o.L.code).toLowerCase()===code.toLowerCase()}catch(e){return false}});if(dup)return say('This match code is already used by "'+dup.name+'" in this app. Use a different code for each tournament.')}
     const keepR=!!(LIVE.recv&&LIVE.code===code);
     LIVE={url,code,pw,base:(LIVE.base&&LIVE.code===code?LIVE.base:pw),adm:keepR?undefined:(LIVE.adm&&LIVE.code===code?LIVE.adm:rnd(16)),recv:keepR||undefined,on:true,st:'Starting...',bkd:LIVE.bkd||[]};saveLive();upAssets().then(()=>commit(),()=>commit());return;
   }
@@ -2012,6 +2079,7 @@ document.body.addEventListener('change',e=>{
     e.target.value='';return;
   }
   if(id==='bowler'){const m=curMatch();if(m){m.bowler=e.target.value;commit()}}
+  if(id==='tSel'){tGo(e.target.value);return}
   if(id==='mA'||id==='mB')updF();
   if(id==='mNR'){if(e.target.checked&&$('mWO'))$('mWO').value='';nrUi()}
   if(id==='mWO'){if(e.target.value&&$('mNR'))$('mNR').checked=false;nrUi()}
