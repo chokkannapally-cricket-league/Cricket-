@@ -87,6 +87,29 @@ button.lnk{background:none;color:#7ec8ff;padding:0;margin:0;text-decoration:unde
 .pai{display:inline-flex;align-items:center;justify-content:center;font-weight:800;color:#fff}
 .wp{margin:8px 0}.wpl{display:flex;justify-content:space-between;gap:8px;font-weight:700;font-size:.9rem;margin-bottom:4px}.wpb{display:flex;height:14px;border-radius:7px;overflow:hidden;background:#24466b}.wpb i{display:block;transition:width .5s}
 .phl{display:flex;align-items:center;gap:8px;margin:6px 0}.phl span.pnm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tph{width:100%;max-height:170px;object-fit:cover;border-radius:10px;margin:6px 0;display:block}
+#fxbox{position:fixed;top:8px;left:0;right:0;z-index:9999;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
+.fxi{max-width:92%;min-width:60%;padding:12px 18px;border-radius:18px;font-weight:800;text-align:center;color:#fff;box-shadow:0 8px 28px rgba(0,0,0,.55);animation:fxin .5s cubic-bezier(.2,1.5,.4,1),fxout .4s ease-in forwards;animation-delay:0s,var(--d,3s)}
+.fxi .big{display:block;font-size:2.4rem;animation:fxb .6s infinite alternate}.fxi .fxt{font-size:1.1rem;margin:2px 0}.fxi small{opacity:.95}
+@keyframes fxin{from{transform:translateY(-130%) scale(.6);opacity:0}to{transform:none;opacity:1}}
+@keyframes fxout{to{transform:translateY(-130%);opacity:0}}
+@keyframes fxb{to{transform:translateY(-8px) rotate(8deg) scale(1.12)}}
+.fx-six{background:linear-gradient(135deg,#c0392b,#e67e22)}.fx-four{background:linear-gradient(135deg,#1e8449,#27ae60)}.fx-out{background:linear-gradient(135deg,#7b241c,#c0392b)}.fx-duck{background:linear-gradient(135deg,#d4ac0d,#f7dc6f);color:#222}.fx-new{background:linear-gradient(135deg,#1f6fb2,#5dade2)}.fx-over{background:linear-gradient(135deg,#6c3483,#af7ac5)}
+.rain{position:fixed;top:-40px;font-size:1.7rem;z-index:9998;pointer-events:none;animation:rn linear forwards}
+@keyframes rn{to{transform:translateY(112vh) rotate(360deg)}}
+.livecard{animation:lcp 2s infinite}@keyframes lcp{50%{box-shadow:0 0 0 2px rgba(231,76,60,.7),0 0 20px rgba(231,76,60,.45)}}
+.livebadge{float:right;background:#c0392b;color:#fff;font-weight:800;font-size:.75rem;padding:3px 10px;border-radius:12px;letter-spacing:.5px}
+button.lvb{box-shadow:0 0 0 2px #e74c3c,0 0 10px rgba(231,76,60,.6)}
+.mo{text-align:center;font-weight:900;letter-spacing:2px;font-size:1.25rem;color:#fff;background:linear-gradient(90deg,#1e8449,#2ecc71,#1e8449);background-size:200% 100%;animation:moa 3s linear infinite;border-radius:12px;padding:8px;margin:8px 0}@keyframes moa{to{background-position:200% 0}}
+.nx{border:2px dashed #5dade2;text-align:center}.nxh{font-weight:900;letter-spacing:1.5px;color:#5dade2}.nxt{font-size:1.25rem;font-weight:800;margin:6px 0}.nxs{color:#ffd166;font-weight:700}
+.ib{border:2px solid #f5b041;border-radius:12px;padding:10px;margin:8px 0;text-align:center;background:linear-gradient(135deg,#3b2a0a,#1f1604)}.ibh{font-weight:900;color:#f5b041;letter-spacing:1px}.ibt{margin:4px 0;color:#ffe0a3}.ibs{margin-top:6px;color:#cfe3f7;font-size:.9rem}
+.tb2{display:inline-block;width:10px;height:10px;border-radius:50%;background:#e74c3c;animation:alp 1s infinite}
+.duckrow{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.duck{background:#f4d03f;color:#222;font-weight:800;border-radius:14px;padding:3px 10px;font-size:.82rem;animation:dk 2s infinite alternate}@keyframes dk{to{transform:rotate(-3deg) scale(1.05)}}
+.tick{display:flex;align-items:center;gap:10px;background:#0f2a44;border:1px solid #2c5a86;border-radius:12px;padding:8px 10px;margin:4px 0 8px;font-size:.85rem;color:#cfe3f7;clear:both}
+.trk{position:relative;flex:0 0 80px;height:22px;border-bottom:2px dashed #3d6b99}.trk .tb{position:absolute;bottom:-1px;left:0;width:12px;height:12px;border-radius:50%;background:#e74c3c;animation:tbl 1.4s ease-in infinite}
+.trk .tpt{position:absolute;right:0;bottom:0;width:8px;height:16px;border-left:2px solid #d7b98a;border-right:2px solid #d7b98a;box-sizing:border-box}
+@keyframes tbl{0%{left:0;bottom:14px}55%{left:62%;bottom:0}70%{left:72%;bottom:7px}85%{left:calc(100% - 12px);bottom:0}100%{left:calc(100% - 12px);bottom:0;opacity:0}}
+.bw{display:inline-flex;flex-direction:column;align-items:center;margin:2px 3px}.bw i{font-size:.62rem;color:#9fc4e8;font-style:normal;margin-top:1px}
+.chip.ed::after{content:'\270E';font-size:.6rem;margin-left:2px}
 </style>
 </head>
 <body>
@@ -367,7 +390,7 @@ function scorecard(m){
     [s.striker,s.ns].forEach(p=>{if(p&&!names.includes(p))names.push(p)});
     const ex=g.inn.balls.reduce((a,b)=>a+((b.t==='wd'||b.t==='nb')?1+(b.r||0):(b.t==='bye'||b.t==='lb')?(b.r||0):0),0);
     h+=`<h3 style="border-left:6px solid ${tc(g.inn.bat)};padding-left:8px">${inl(i)}: ${dot(g.inn.bat)}${esc(nm(g.inn.bat))} ${s.runs}/${s.wk} <small>(${ov(s.legal)} ov)</small></h3><table class="tb-bat"><tr><th>Batter</th><th></th><th class="num">R</th><th class="num">B</th><th class="num">4s</th><th class="num">6s</th><th class="num">SR</th></tr>`+
-    names.map(n=>{const x=s.bat[n]||{r:0,b:0,f:0,s:0,out:false};return `<tr><td>${esc(n)}</td><td class="${x.ret?'kret':x.out?'kout':'kno'}">${x.ret?'retired hurt':x.out?(x.how==='ro'?'run out':'out'):'not out'}</td><td class="num kr">${x.r}</td><td class="num">${x.b}</td><td class="num k4">${x.f}</td><td class="num k6">${x.s}</td><td class="num ksr">${x.b?(x.r*100/x.b).toFixed(1):'0.0'}</td></tr>`}).join('')+
+    names.map(n=>{const x=s.bat[n]||{r:0,b:0,f:0,s:0,out:false};return `<tr><td>${esc(n)}${x.out&&!x.ret&&x.r===0?' &#129414;':''}</td><td class="${x.ret?'kret':x.out?'kout':'kno'}">${x.ret?'retired hurt':x.out?(x.how==='ro'?'run out':'out'):'not out'}</td><td class="num kr">${x.r}</td><td class="num">${x.b}</td><td class="num k4">${x.f}</td><td class="num k6">${x.s}</td><td class="num ksr">${x.b?(x.r*100/x.b).toFixed(1):'0.0'}</td></tr>`}).join('')+
     `</table><small>Extras: ${ex}</small><table class="tb-bowl" style="font-size:.8rem"><tr><th>Bowler</th><th class="num">Ov</th><th class="num">M</th><th class="num">R</th><th class="num">W</th><th class="num">Dots</th><th class="num">Wd</th><th class="num">Nb</th><th class="num">Eco</th></tr>`+
     Object.keys(s.bowl).map(n=>{const x=s.bowl[n];return `<tr><td>${esc(n)}</td><td class="num">${ov(x.b)}</td><td class="num km">${x.m||0}</td><td class="num">${x.r}</td><td class="num kw">${x.w}</td><td class="num kd">${x.d||0}</td><td class="num kx">${x.wd||0}</td><td class="num kx">${x.nb||0}</td><td class="num ksr">${x.b?(x.r*6/x.b).toFixed(2):'0.00'}</td></tr>`}).join('')+'</table>'+fowHtml(s)+partHtml(s);
   });
@@ -886,11 +909,18 @@ function ballCard(m,cur){
     let l=b.t==='ret'?'Ret':b.t==='run'?b.r:b.t==='wd'?'Wd'+(b.r||''):b.t==='nb'?'Nb'+(b.r||''):b.t==='bye'?'B'+b.r:'Lb'+b.r;
     const c=b.w?'w':b.t==='run'&&b.r===4?'b4':b.t==='run'&&b.r===6?'b6':(b.t==='wd'||b.t==='nb')?'x':'';
     if(b.w)l=b.w==='ro'?'RO'+(b.r||''):'W';
-    return VIEW?`<span class="chip ${c}">${l}</span>`:`<button class="chip ${c}${S.edit&&S.edit.inn===ei&&S.edit.idx===idx?' sel':''}" data-edit="${idx}" data-ei="${ei}">${l}</button>`;
+    const bn=ballNo(arr,idx);
+    return VIEW?`<span class="bw"><span class="chip ${c}">${l}</span><i>${bn}</i></span>`:`<span class="bw"><button class="chip ${c}${b.ed?' ed':''}${S.edit&&S.edit.inn===ei&&S.edit.idx===idx?' sel':''}" data-edit="${idx}" data-ei="${ei}">${l}</button><i>${bn}</i></span>`;
   }).join('');
+  h+='<div><small>The small number under each ball is over.ball (0.1 = 1st ball of the 1st over, 2.3 = 3rd ball of the 3rd over).</small></div>';
   if(arr.length>30)h+=`<div class="row"><button class="gray" data-act="allB">${S.allB?'Show last 30 only':'Show all '+arr.length+' balls'}</button></div>`;
-  if(!VIEW)h+='<div><small>Tap any ball to edit or delete it.</small></div>';
+  if(!VIEW)h+='<div><small>Tap any ball to edit or delete it.'+(S.editH?' (password protected)':'')+'</small></div>';
+  if(!VIEW&&S.edLock&&S.edLock.inn===ei)h+='<div class="partbox" style="margin-top:10px"><b>Enter the edit password</b><div class="row"><input id="edPw" type="password" placeholder="Edit password"><button class="green" data-act="edUnlock">Unlock</button><button class="gray" data-act="edCancel">Cancel</button></div></div>';
   if(!VIEW&&S.edit&&S.edit.inn===ei)h+=editPanel(m,ei);
+  if(!VIEW&&m.elog&&m.elog.length){
+    h+=`<div class="row"><button class="gray" data-act="elToggle">Edit history (${m.elog.length}) ${S.showEL?'&#9650;':'&#9660;'}</button></div>`;
+    if(S.showEL)h+='<div class="partbox">'+m.elog.slice().reverse().map(e=>`<div><small>${esc(new Date(e.t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}))} | ${esc(inl(e.i))} ball ${esc(e.n)}: ${e.a==='delete'?'deleted ('+esc(e.f)+')':esc(e.f)+' &rarr; '+esc(e.to)}</small></div>`).join('')+'</div>';
+  }
   return h+'</div>';
 }
 function editPanel(m,ei){
@@ -898,7 +928,7 @@ function editPanel(m,ei){
   if(b.t==='ret')return '<div class="partbox" style="margin-top:10px"><b>Retired hurt event</b><div class="row"><button class="red" data-act="editDel">Delete this event</button><button class="gray" data-act="editNo">Cancel</button></div></div>';
   const bat=teamById(m.inn[ei].bat).players,bow=teamById(m.inn[ei].bow).players;
   const opt=(arr,sel,blank)=>(blank!==undefined?`<option value="">${blank}</option>`:'')+arr.map(p=>`<option ${p===sel?'selected':''}>${esc(p)}</option>`).join('');
-  return `<div class="partbox" style="margin-top:10px"><b style="color:#d2b4de">Edit ball ${S.edit.idx+1}</b>
+  return `<div class="partbox" style="margin-top:10px"><b style="color:#d2b4de">Edit ball ${ballNo(m.inn[ei].balls,S.edit.idx)} <small>(delivery ${S.edit.idx+1})</small></b>
     <div class="row"><small>Type</small><select id="eT">${[['run','Normal ball'],['wd','Wide'],['nb','No ball'],['bye','Bye'],['lb','Leg bye']].map(([v,t])=>`<option value="${v}" ${b.t===v?'selected':''}>${t}</option>`).join('')}</select><small>Runs</small><select id="eR">${[0,1,2,3,4,5,6].map(x=>`<option ${x===(b.r||0)?'selected':''}>${x}</option>`).join('')}</select></div>
     <div class="row"><small>Bowler</small><select id="eB">${opt(bow,b.bowler)}</select></div>
     <div class="row"><small>Wicket</small><select id="eW"><option value="">No wicket</option><option value="out" ${b.w==='out'?'selected':''}>Out</option><option value="ro" ${b.w==='ro'?'selected':''}>Run out</option></select></div>
@@ -989,8 +1019,136 @@ async function pollVote(t){
   }catch(e){P.err='Could not vote. Check your internet.';pollPaint(m)}
 }
 setInterval(()=>{try{const m=curMatch();if(m&&S.tab==='match'&&pollBase()&&!noPlay(m))pollFetch(m)}catch(e){}},15000);
+const isLiveM=m=>{if(noPlay(m))return false;if(!m.inn.some(i=>i.balls.length))return false;try{return !matchInfo(m).done}catch(e){return false}};
+let SCUR=null;
+const liveMatch=()=>{for(const id of [VIEW?SCUR:null,S.cur]){const c=id&&S.matches.find(x=>x.id===id);if(c&&isLiveM(c))return c}for(let i=S.matches.length-1;i>=0;i--)if(isLiveM(S.matches[i]))return S.matches[i];return null};
+const lblH=m=>((m.stage||'league')==='league'?'#'+(leagueList().indexOf(m)+1)+' ':'')+STG[m.stage||'league']+': '+dot(m.a)+esc(nm(m.a))+' vs '+dot(m.b)+esc(nm(m.b))+(m.nr?' (no result)':m.wo?' (walkover)':matchInfo(m).done?' (finished)':'');
+const ballNo=(arr,idx)=>{let L=0;for(let j=0;j<idx;j++){const t=arr[j].t;if(t==='run'||t==='bye'||t==='lb')L++}return Math.floor(L/6)+'.'+(L%6+1)};
+const bTxt=b=>{if(!b)return '';if(b.t==='ret')return 'retired hurt';const r=b.r||0,base=b.t==='run'?r+' run'+(r===1?'':'s'):b.t==='wd'?'wide'+(r?' +'+r:''):b.t==='nb'?'no ball'+(r?' +'+r:''):b.t==='bye'?r+' bye':r+' leg bye';return b.w?(b.w==='ro'?'run out':'wicket')+(r?' ('+base+')':''):base};
+let EDUNL=0;
+function duckList(m,mi){
+  const L=[];
+  mi.R.forEach((g,i)=>{if(i>=2)return;Object.keys(g.st.bat).forEach(n=>{const x=g.st.bat[n];if(x.out&&!x.ret&&x.how!=='ret'&&x.r===0)L.push({n,t:g.inn.bat,k:x.b===0?'diamond':x.b===1?'golden':'duck',b:x.b})})});
+  return L;
+}
+function duckHtml(m,mi){
+  const L=duckList(m,mi);if(!L.length)return '';
+  return '<div class="duckrow">'+L.map(d=>`<span class="duck">${d.k==='diamond'?'&#128142;&#129414; DIAMOND DUCK':d.k==='golden'?'&#129414;&#10024; GOLDEN DUCK':'&#129414; DUCK'}: ${esc(d.n)}</span>`).join('')+'</div>';
+}
+function ibHtml(m,mi){
+  const cur=mi.cur;if(cur<1||mi.done||mi.needTie||m.inn[cur].balls.length||m.inn[cur].open)return '';
+  const pv=mi.R[cur-1],so=cur>=2,ovl=so?1:m.overs,bt=m.inn[cur].bat;
+  return `<div class="ib"><div class="ibh">&#127937; ${esc(inl(cur-1)).toUpperCase()} COMPLETE</div><div>${dot(pv.inn.bat)}<b>${esc(nm(pv.inn.bat))}</b> ${pv.st.runs}/${pv.st.wk} <small>(${ov(pv.st.legal)} ov)</small></div>${cur%2===1?`<div class="ibt">${dot(bt)}${esc(nm(bt))} need <b>${pv.st.runs+1}</b> to win from ${ovl*6} balls</div>`:''}<div class="ibs"><span class="tb2"></span> ${VIEW?esc(inl(cur))+' starts soon...':'Select the opening batters below and start '+esc(inl(cur))+'.'}</div></div>`;
+}
+function nextMatchInfo(){
+  const pend=S.matches.filter(m=>!noPlay(m)&&!m.inn[0].balls.length&&!matchInfo(m).done);
+  if(pend.length){const m=pend[0],it=schedOf(m);return {a:m.a,b:m.b,date:it&&it.date,time:it&&it.time,created:true}}
+  const items=((S.sched&&S.sched.items)||[]).filter(it=>!(it.mid&&S.matches.find(x=>x.id===it.mid))).sort(byDT);
+  if(items.length)return {a:items[0].a,b:items[0].b,date:items[0].date,time:items[0].time};
+  return null;
+}
+function nextWhen(date,time){
+  if(!date)return '';
+  const when=fmtDay(date)+(time?', '+fmtT(time):'');
+  if(!time)return when;
+  const mins=Math.round((new Date(date+'T'+time)-Date.now())/60000);
+  if(mins>0&&mins<=360)return when+' - starts in '+(mins>=60?Math.floor(mins/60)+' h'+(mins%60?' '+mins%60+' min':''):mins+' min');
+  if(mins<=0&&mins>-90)return when+' - starting soon';
+  if(mins<=-90)return when+' - waiting to start';
+  return when;
+}
+function nextCard(n){
+  if(!n)return '';
+  return `<div class="card nx"><div class="nxh">${n.created?'&#127951; NEW MATCH BEGINS SOON':'&#128197; NEXT MATCH'}</div><div class="nxt">${dot(n.a)}${esc(nm(n.a))} <small>vs</small> ${dot(n.b)}${esc(nm(n.b))}</div>${n.date?`<div class="nxs" data-d="${esc(n.date)}" data-t="${esc(n.time||'')}">${esc(nextWhen(n.date,n.time))}</div>`:'<div class="nxs">Time will be announced</div>'}</div>`;
+}
+function liveBanner(lm){
+  const mi=matchInfo(lm),st=mi.st;
+  return `<div class="card livecard"><div class="row"><span class="livebadge"><span class="livedot"></span> LIVE NOW</span><b>${dot(lm.a)}${esc(nm(lm.a))} vs ${dot(lm.b)}${esc(nm(lm.b))}</b></div><div>${dot(lm.inn[mi.cur].bat)}${esc(nm(lm.inn[mi.cur].bat))} <b>${st.runs}/${st.wk}</b> <small>(${ov(st.legal)} ov)</small></div><div class="row"><button class="green" data-act="goLive">Watch the live match</button></div></div>`;
+}
+const TPH=(b,s)=>b?['%B is running in to bowl to %S...','Next ball loading: %B to %S','%S is taking guard, %B is at the top of his mark','Fielders are changing positions...','Waiting for the next ball...']:['Waiting for the next bowler...','Players are getting ready...'];
+const tickPhrase=(i,b,s)=>{const L=TPH(b,s);return L[i%L.length].replace('%B',b).replace('%S',s)};
+function tickHtml(m,mi,needOpen){
+  if(!VIEW||mi.done||mi.needTie||needOpen||VSTOP||!(VHB>0&&Date.now()-VHB<180000))return '';
+  const st=mi.st;if(!isLiveM(m)||st.done||!st.striker)return '';
+  const b=m.bowler||'',sn=st.striker;
+  return `<div class="tick"><div class="trk"><i class="tb"></i><span class="tpt"></span></div><span id="tickTx" data-b="${esc(b)}" data-s="${esc(sn)}">${esc(tickPhrase(0,b,sn))}</span></div>`;
+}
+let TICKI=0;
+setInterval(()=>{const e=document.getElementById('tickTx');if(e){TICKI++;e.textContent=tickPhrase(TICKI,e.dataset.b,e.dataset.s)}document.querySelectorAll('.nxs[data-d]').forEach(x=>{x.textContent=nextWhen(x.dataset.d,x.dataset.t)})},3500);
+/* ---------- viewer animations ---------- */
+const fxOn=()=>{try{return localStorage.getItem('cricket-fx')!=='off'}catch(e){return true}};
+const FXL={
+  six:['SIX! That one landed in the next village!','SIX! The coconut trees are in danger!','SIX! Ball ippudu satellite lo undi','SIX! Somebody call the ball boy, it is gone!'],
+  four:['FOUR! Raced away to the boundary!','FOUR! The fielder is still running after it','FOUR! Faster than a bullock cart!'],
+  out:['Back to the pavilion for chai','Stumps are flying!','Dressing room lo samosa ready ga undi'],
+  duck:['Quack quack! Back to the pavilion','The duck has landed!','Zero on the board, full on the memes'],
+  wide:['WIDE! Even the keeper cannot reach that one','WIDE! The umpire stretches both arms'],
+  nb:['NO BALL! Free hit coming up','NO BALL! The bowler stepped over the line'],
+  maiden:['MAIDEN OVER! Not a single run','MAIDEN! The bowler is on fire']
+};
+const fxPick=a=>a[Math.floor(Math.random()*a.length)];
+let FXQ=[],FXBUSY=false;
+function fxAnim(e){FXQ.push(e);if(FXQ.length>6)FXQ.shift();fxAnimPump()}
+function fxAnimPump(){
+  if(FXBUSY||!FXQ.length)return;FXBUSY=true;
+  const e=FXQ.shift();let b=document.getElementById('fxbox');if(!b){b=document.createElement('div');b.id='fxbox';document.body.appendChild(b)}
+  const el=document.createElement('div');el.className='fxi '+e.cls;el.style.setProperty('--d',((e.ms||3000)/1000)+'s');
+  el.innerHTML='<span class="big">'+e.big+'</span><div class="fxt">'+esc(e.title)+'</div>'+(e.sub?'<small>'+esc(e.sub)+'</small>':'');
+  b.appendChild(el);if(e.rain)fxRain(e.rain,e.p>=3?26:16);
+  setTimeout(()=>{el.remove();FXBUSY=false;fxAnimPump()},(e.ms||3000)+450);
+}
+function fxRain(em,n){
+  for(let i=0;i<n;i++){const r=document.createElement('span');r.className='rain';r.innerHTML=em;r.style.left=Math.random()*96+'%';const d=2.2+Math.random()*2.4;r.style.animationDuration=d+'s';r.style.animationDelay=(Math.random()*.8)+'s';document.body.appendChild(r);setTimeout(()=>r.remove(),(d+1)*1000+400)}
+}
+const VPR={};
+function fxSnap(){
+  const m=curMatch();if(!m||noPlay(m))return null;
+  const mi=matchInfo(m),st=mi.st;
+  return {mid:m.id,cur:mi.cur,done:mi.done,logLen:st.log.length,fowLen:st.fow.length,sk:st.striker,ns:st.ns,bowler:m.bowler||'',balls:m.inn.reduce((a,i)=>a+i.balls.length,0)};
+}
+function fxDetect(prev){
+  if(!VIEW||!prev||!fxOn()||document.hidden)return;
+  const m=curMatch();if(!m||noPlay(m)||m.id!==prev.mid)return;
+  const mi=matchInfo(m),st=mi.st,E=[];
+  const add=(p,cls,big,title,sub,ms,rain)=>E.push({p,cls,big,title,sub,ms,rain});
+  if(mi.cur>prev.cur&&!prev.done){
+    const pr=mi.R[prev.cur];add(3,'fx-over','&#127937;',inl(prev.cur).toUpperCase()+' COMPLETE',nm(pr.inn.bat)+' '+pr.st.runs+'/'+pr.st.wk+(mi.cur%2===1?' | Target '+(pr.st.runs+1):''),4200);
+  }else if(mi.cur===prev.cur){
+    const nw=st.log.slice(prev.logLen);
+    if(nw.length&&nw.length<=10){
+      st.fow.slice(prev.fowLen).forEach(f=>{
+        const x=st.bat[f.name]||{r:0,b:0};
+        if(x.r===0&&x.how!=='ret'){
+          const k=x.b===0?'diamond':x.b===1?'golden':'duck';
+          add(3,'fx-duck','&#129414;',(k==='diamond'?'DIAMOND DUCK! ':k==='golden'?'GOLDEN DUCK! ':'DUCK! ')+f.name+' is out for 0',(k==='diamond'?'Out without facing a ball. ':k==='golden'?'Out on the very first ball. ':'')+fxPick(FXL.duck),4200,'&#129414;');
+        }else add(3,'fx-out','&#9757;&#65039;','OUT! '+f.name+' '+x.r+' ('+x.b+')',fxPick(FXL.out),3400);
+      });
+      nw.forEach(x=>{
+        const bn=/ to (.+?): (?:FOUR|SIX)/.exec(x.t);
+        if(x.k==='b6')add(2,'fx-six','&#128165;',fxPick(FXL.six),bn?bn[1]:'',3000,'&#128640;');
+        else if(x.k==='b4')add(1,'fx-four','&#127939;',fxPick(FXL.four),bn?bn[1]:'',2600);
+        else if(x.k==='ov'&&/: 0 runs/.test(x.t))add(1,'fx-new','&#128274;',fxPick(FXL.maiden),'',2600);
+        else if(x.k==='x'&&/: Wide/.test(x.t))add(1,'fx-new','&#128581;',fxPick(FXL.wide),'',2200);
+        else if(x.k==='x'&&/NO BALL/.test(x.t))add(1,'fx-out','&#128293;',fxPick(FXL.nb),'',2400);
+      });
+    }
+    if(prev.balls>0&&nw.length<=10){
+      [st.striker,st.ns].filter(Boolean).forEach(n=>{if(n!==prev.sk&&n!==prev.ns)add(1,'fx-new','&#127951;',n+' walks in','New batter',2400)});
+      if(m.bowler&&m.bowler!==prev.bowler)add(1,'fx-new','&#127923;',m.bowler+' into the attack','New bowler',2400);
+    }
+  }
+  if(mi.done&&!prev.done)add(3,'fx-over','&#127942;','MATCH OVER',mi.result,5200,'&#127942;');
+  while(E.length>4){const i=E.findIndex(e=>e.p===1);if(i<0)E.shift();else E.splice(i,1)}
+  E.forEach(fxAnim);
+}
+function edPwCard(){
+  return `<div class="card"><h2>Protect ball editing</h2><small>${S.editH?'Editing or deleting earlier balls needs this password. Keep it private so nobody else who scores can change old balls. Every change is also saved in the Edit history.':'If someone else will score for you, set a password. Without it, anyone can edit or delete earlier balls. Every change is saved in the Edit history either way.'}</small>${S.editH?'<div class="row"><input id="edPw0" type="password" placeholder="Current password"></div>':''}<div class="row"><input id="edPw1" type="password" placeholder="${S.editH?'New password (min 4)':'Set password (min 4)'}"><button class="green" data-act="edPwSet">${S.editH?'Change':'Set'}</button>${S.editH?'<button class="red" data-act="edPwOff">Remove</button>':''}</div></div>`;
+}
 function viewMatch(v){
   let h='';
+  const liveM=liveMatch();
+  if(VIEW&&!liveM&&S.matches.length){const nn=nextMatchInfo();h+=nn?nextCard(nn):'<div class="card nx"><div class="nxh">&#9203; WAITING FOR THE NEXT MATCH</div><div class="nxs">This page updates automatically.</div></div>'}
+  if(VIEW&&liveM&&S.cur!==liveM.id)h+=liveBanner(liveM);
   if(LIVE.moved)h+='<div class="card"><div class="msg">Scoring was handed over to another person.</div><div class="row">'+(LIVE.adm?'<button class="green" data-act="takeBack">Take back scoring</button>':'')+'<button class="gray" data-act="watchLive">Watch live</button></div></div>';
   if(VIEW&&!S.matches.length)h+='<div class="card"><small>No match yet. This page updates automatically.</small></div>';
   if(S.matches.length){
@@ -998,7 +1156,7 @@ function viewMatch(v){
     const open=info.filter(x=>!x.d),fin=info.filter(x=>x.d).sort((a,b)=>((b.m.fin||0)-(a.m.fin||0))||(b.i-a.i));
     const list=[...open,...(S.showAll?fin:fin.slice(0,2))],c0=info.find(x=>x.m.id===S.cur);
     if(c0&&!list.includes(c0))list.push(c0);
-    h+='<div class="card"><h2>Matches</h2><div class="row">'+list.map(x=>`<button class="${x.m.id===S.cur?'on':'gray'}" data-pick="${x.m.id}" ${stripe(x.m.a,x.m.b)}>${esc(lbl(x.m))}</button>`).join('')+'</div>'+(fin.length>2?`<div class="row"><button class="gray" data-act="showMore">${S.showAll?'Show less':'Show more ('+(fin.length-2)+' older)'}</button></div>`:'')+'</div>';
+    h+='<div class="card"><h2>Matches</h2><div class="row">'+list.map(x=>`<button class="${x.m.id===S.cur?'on':'gray'}${isLiveM(x.m)?' lvb':''}" data-pick="${x.m.id}" ${stripe(x.m.a,x.m.b)}>${isLiveM(x.m)?'&#128308; ':''}${lblH(x.m)}</button>`).join('')+'</div>'+(fin.length>2?`<div class="row"><button class="gray" data-act="showMore">${S.showAll?'Show less':'Show more ('+(fin.length-2)+' older)'}</button></div>`:'')+(VIEW?`<div class="row"><button class="gray" data-act="fxToggle">${fxOn()?'Animations: ON':'Animations: OFF'}</button></div>`:'')+'</div>';
   }
   const m=curMatch();
   if(m&&noPlay(m))h+=nrCard(m);
@@ -1012,9 +1170,9 @@ function viewMatch(v){
     const crr=st.legal?(st.runs*6/st.legal).toFixed(2):'0.00';
     if(cur%2===1){const p=mi.R[cur-1].st.runs,need=Math.max(p+1-st.runs,0),left=ovl*6-st.legal;tg=`<div class="msg">Target ${p+1} | Need ${need} from ${left} balls${left>0&&need>0?' | RRR '+(need*6/left).toFixed(2):''}</div>`}
     const pt=`<div class="partbox" style="padding:6px"><b style="color:#d2b4de">Partnership</b> <span style="color:#fff">${st.runs-st.lr} runs (${st.legal-st.lw} balls)</span></div>${fowHtml(st)}`;
-    h+=`<div class="card" style="border-left:8px solid ${tc(bt)};${vbg()}"><small>${esc(matchNo(m))}${schedLine(m)} | ${so?'SUPER OVER | ':''}${dot(bt)}${esc(nm(bt))} batting | ${dot(bw)}${esc(nm(bw))} bowling | ${ovl} overs</small>${tossLine(m)?'<div><small>'+esc(tossLine(m))+'</small></div>':''}
+    h+=`<div class="card${VIEW&&isLiveM(m)?' livecard':''}" style="border-left:8px solid ${tc(bt)};${vbg()}">${VIEW&&isLiveM(m)?'<span class="livebadge"><span class="livedot"></span> LIVE</span>':''}${tickHtml(m,mi,needOpen)}<small>${esc(matchNo(m))}${schedLine(m)} | ${so?'SUPER OVER | ':''}${dot(bt)}${esc(nm(bt))} batting | ${dot(bw)}${esc(nm(bw))} bowling | ${ovl} overs</small>${tossLine(m)?'<div><small>'+esc(tossLine(m))+'</small></div>':''}${ibHtml(m,mi)}${duckHtml(m,mi)}
       <div class="score">${st.runs}/${st.wk} <small>(${ov(st.legal)} / ${ovl})</small></div><small>CRR ${crr}</small>${tg}${alertHtml(m,mi)}${winBar(m,mi)}${st.fh&&!mi.done?'<div class="msg">FREE HIT - batter cannot be out (except run out)</div>':''}${pt}
-      ${mi.done?`<div class="res" ${mi.winner?`style="border-color:${tc(mi.winner)}"`:''}>${esc(mi.result)}</div>${finLine(m)}${momUI(m)}<button class="green" data-act="pdf" data-id="${m.id}">Download PDF</button><button class="gray" data-act="pdfShare" data-id="${m.id}">Share PDF</button><button class="gray" data-act="img" data-id="${m.id}">Download Image</button><button class="gray" data-act="imgShare" data-id="${m.id}">Share Image</button><button class="green" data-act="poster" data-id="${m.id}">Match Poster</button><button class="gray" data-act="posterShare" data-id="${m.id}">Share Poster</button>`:''}
+      ${mi.done?`<div class="mo"><span>&#127937;</span> MATCH OVER</div><div class="res" ${mi.winner?`style="border-color:${tc(mi.winner)}"`:''}>${esc(mi.result)}</div>${finLine(m)}${momUI(m)}<button class="green" data-act="pdf" data-id="${m.id}">Download PDF</button><button class="gray" data-act="pdfShare" data-id="${m.id}">Share PDF</button><button class="gray" data-act="img" data-id="${m.id}">Download Image</button><button class="gray" data-act="imgShare" data-id="${m.id}">Share Image</button><button class="green" data-act="poster" data-id="${m.id}">Match Poster</button><button class="gray" data-act="posterShare" data-id="${m.id}">Share Poster</button>`:''}
       <table class="tb-bat"><tr><th>Batter</th><th class="num">R</th><th class="num">B</th><th class="num">4s</th><th class="num">6s</th><th class="num">SR</th></tr>
       ${[st.striker,st.ns].filter(Boolean).map((n,i)=>{const x=bs(n);return `<tr><td>${esc(n)} ${i===0?'*':''}</td><td class="num kr">${x.r}</td><td class="num">${x.b}</td><td class="num k4">${x.f}</td><td class="num k6">${x.s}</td><td class="num ksr">${sr(x)}</td></tr>`}).join('')}</table>
       ${m.bowler?`<p><small>Bowler: <b class="kx">${esc(m.bowler)}</b> | ${ov(f.b)} ov, ${f.r} runs, ${f.w} wkts, ${f.m||0} maidens, ${f.d||0} dots | Max ${so?1:(m.maxOv||Math.ceil(m.overs/5))} ov each</small></p>`:''}
@@ -1024,10 +1182,11 @@ function viewMatch(v){
       ${VIEW?'':S.ask==='resetM'||S.ask==='delM'?`<div class="msg">${S.ask==='delM'?'Delete this match completely?':'Reset this match? All balls will be cleared.'}</div><div class="row"><button class="red" data-act="askYes">Yes</button><button class="gray" data-act="askNo">Cancel</button></div>`:`<div class="row"><button class="gray" data-act="resetM">Reset Match</button><button class="red" data-act="delM">Delete Match</button></div>`}
       ${!VIEW&&LIVE.on&&!S.ask?'<div class="row"><button class="gray" data-tab="live">Hand over scoring</button></div>':''}
     </div>`;
+    if(!VIEW&&mi.done){const nn=nextMatchInfo();if(nn)h+=nextCard(nn)}
     if(VIEW){h+=pollCard(m,mi);h+=sponsHtml()}
     if(free&&needOpen){
       const pl=teamById(bt).players,op=k=>pl.map((p,i)=>`<option ${i===k?'selected':''}>${esc(p)}</option>`).join('');
-      h+=`<div class="card"><h2>Opening batters</h2><div class="row"><small>Striker:</small><select id="oS">${op(0)}</select><small>Non-striker:</small><select id="oN">${op(1)}</select></div><button class="green" data-act="openOk">Start Innings</button></div>`;
+      h+=`<div class="card"><h2>${cur>=1?'Start '+esc(inl(cur)):'Opening batters'}</h2><div class="row"><small>Striker:</small><select id="oS">${op(0)}</select><small>Non-striker:</small><select id="oN">${op(1)}</select></div><button class="green" data-act="openOk">${cur>=1?'Start '+esc(inl(cur)):'Start Innings'}</button></div>`;
     }else if(mi.needTie&&!VIEW){
       h+=`<div class="card"><h2>Scores are level!</h2><div class="row">${(m.stage||'league')==='league'&&m.inn.length===2?'<button class="gray" data-act="tiePt">Tie - 1 point each</button>':''}<button class="green" data-act="tieSO">Play Super Over</button></div></div>`;
     }else if(S.pend&&free){
@@ -1237,7 +1396,7 @@ function viewStats(v){
 }
 
 function viewData(v){
-  v.innerHTML=`${tMgrCard()}<div class="card"><h2>Tabs</h2><small>Keep your schedule outside the app? Hide the Fixtures tab (it is hidden for viewers too). You can show it again here any time.</small><div class="row"><button class="gray" data-act="toggleFx">${S.hideFx?'Show Fixtures tab':'Hide Fixtures tab'}</button></div></div><div class="card"><h2>Backup & Export</h2>
+  v.innerHTML=`${tMgrCard()}${edPwCard()}<div class="card"><h2>Tabs</h2><small>Keep your schedule outside the app? Hide the Fixtures tab (it is hidden for viewers too). You can show it again here any time.</small><div class="row"><button class="gray" data-act="toggleFx">${S.hideFx?'Show Fixtures tab':'Hide Fixtures tab'}</button></div></div><div class="card"><h2>Backup & Export</h2>
     <div class="row"><button class="green" data-act="exportJson">Download Backup (JSON)</button><label>Import backup: <input type="file" id="importFile" accept=".json"></label></div>
     <div class="row"><button class="gray" data-act="exportCsv">Download Points Table (CSV)</button></div>
     ${S.ask==='reset'?'<div class="msg">All matches and teams of this tournament will be deleted. Your other tournaments are not touched. Are you sure?</div><div class="row"><button class="red" data-act="askYes">Yes, delete all</button><button class="gray" data-act="askNo">Cancel</button></div>':'<div class="row"><button class="red" data-act="reset">Delete all data (reset)</button></div>'}
@@ -1401,7 +1560,7 @@ async function doPush(){
   const gen=TGEN;
   setLS('Syncing...');
   try{
-    const core={teams:S.teams.map(({logo,photos,photo,...t})=>t),matches:S.matches,cur:S.cur,sm:S.sm,pot:S.pot,sched:S.sched,tn:S.tn||'',hfx:S.hideFx?1:0};
+    const core={teams:S.teams.map(({logo,photos,photo,...t})=>t),matches:S.matches,cur:S.cur,sm:S.sm,pot:S.pot,sched:S.sched,tn:S.tn||'',hfx:S.hideFx?1:0,eh:S.editH||''};
     let pub=null;
     if(typeof CompressionStream!=='undefined'){try{pub={z:await zipStr(JSON.stringify(core)),lv:S.lv||0,plv:S.plv||0,ts:Date.now()}}catch(e){pub=null}}
     if(!pub)pub=Object.assign({},core,{lv:S.lv||0,plv:S.plv||0,ts:Date.now()});
@@ -1472,8 +1631,12 @@ async function vpoll(){
           await vAssets(d.lv);
           if((d.plv||0)!==VPLVT){VPLVT=d.plv||0}
           applyPh(d.teams);
+          const prevSnap=VPR.s;SCUR=d.cur;
           S={teams:d.teams,matches:d.matches,tab:k.tab,cur:(vsel&&d.matches.some(m=>m.id===k.cur))?k.cur:d.cur,sm:k.sm||d.sm,pot:d.pot,sched:d.sched,tn:d.tn||'',hideFx:!!d.hfx,prof:k.prof,showAll:k.showAll,undo:[],redo:[],pend:null};
-          mig();render();fxCheck(d);
+          mig();if(!vsel){const lm=liveMatch();if(lm)S.cur=lm.id}
+          try{fxDetect(prevSnap)}catch(e){}
+          render();try{VPR.s=fxSnap()}catch(e){}
+          fxCheck(d);
         }
         VST='Updated '+new Date().toLocaleTimeString();
       }
@@ -1709,7 +1872,7 @@ async function trLoad(){
     let a={};try{const ar=await fetch(LIVE.url+'/live/'+enc(LIVE.code)+'/assets.json');a=(await ar.json())||{}}catch(e){}
     const lg=a.logos||{};d.teams.forEach(t=>{if(lg[t.id])t.logo=lg[t.id]});
     {const o1=VPH,o2=VTP;VPH=a.photos||{};VTP=a.tphotos||{};applyPh(d.teams);VPH=o1;VTP=o2}
-    S={teams:d.teams,matches:d.matches,tab:'match',cur:d.cur||null,sm:d.sm||null,pot:d.pot,sched:d.sched,tn:d.tn||'',lv:d.lv||0,plv:d.plv||0,hideFx:!!d.hfx,bg:a.bg||'',spons:a.spons?Object.values(a.spons).sort((x,y)=>(x.o||0)-(y.o||0)).map(x=>({id:uid(),n:x.n||'',i:x.i})):[],undo:[],redo:[],pend:null};
+    S={teams:d.teams,matches:d.matches,tab:'match',cur:d.cur||null,sm:d.sm||null,pot:d.pot,sched:d.sched,tn:d.tn||'',lv:d.lv||0,plv:d.plv||0,hideFx:!!d.hfx,editH:d.eh||undefined,bg:a.bg||'',spons:a.spons?Object.values(a.spons).sort((x,y)=>(x.o||0)-(y.o||0)).map(x=>({id:uid(),n:x.n||'',i:x.i})):[],undo:[],redo:[],pend:null};
     mig();TRANSFER=false;TRP='pin';
     try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
     LIVE.st='Taking over...';saveLive();commit();say('You are now the scorer');
@@ -1808,7 +1971,7 @@ document.body.addEventListener('click',e=>{
   if(navigator.vibrate)navigator.vibrate(d.w?120:40);
   if(LOCK&&d.act!=='unlock')return;
   if(TRANSFER&&!['trGo','trRetry','unlock'].includes(d.act))return;
-  if(VIEW&&!(d.tab||d.act==='showMore'||d.pick||d.sm||d.act==='pdf'||d.act==='pdfShare'||d.act==='img'||d.act==='imgShare'||d.act==='poster'||d.act==='posterShare'||d.act==='vote'||d.act==='exp'||d.act==='waCopy'||d.act==='installApp'||d.prof!==undefined))return;
+  if(VIEW&&!(d.tab||d.act==='showMore'||d.pick||d.sm||d.act==='pdf'||d.act==='pdfShare'||d.act==='img'||d.act==='imgShare'||d.act==='poster'||d.act==='posterShare'||d.act==='vote'||d.act==='fxToggle'||d.act==='goLive'||d.act==='exp'||d.act==='waCopy'||d.act==='installApp'||d.prof!==undefined))return;
   if(d.tab){S.tab=d.tab;S.pend=null;S.ask=null;S.prof=null;S.edit=null;S.einn=undefined;return commit()}
   if(d.pick){S.cur=d.pick;vsel=true;S.pend=null;S.ask=null;S.edit=null;S.einn=undefined;S.tab='match';return commit()}
   if(d.col){
@@ -2000,20 +2163,43 @@ document.body.addEventListener('click',e=>{
   if(d.act==='showMore'){S.showAll=!S.showAll;return commit()}
   if(d.pot!==undefined){if(!d.pot)delete S.pot;else{const i=d.pot.indexOf('|');S.pot={t:d.pot.slice(0,i),n:d.pot.slice(i+1)}}return commit()}
   if(d.act==='installApp'){if(!DEFP)return say('Use the Chrome menu: Install app');DEFP.prompt();DEFP.userChoice.then(()=>{DEFP=null;render()},()=>{});return}
-  if(d.edit!==undefined){S.edit={inn:+d.ei,idx:+d.edit};return commit()}
+  if(d.edit!==undefined){
+    if(S.editH&&Date.now()>EDUNL){S.edLock={inn:+d.ei,idx:+d.edit};S.edit=null;return commit()}
+    S.edLock=null;S.edit={inn:+d.ei,idx:+d.edit};return commit();
+  }
+  if(d.act==='edUnlock'){if(pinHash('ed'+($('edPw').value||''))!==S.editH)return say('Wrong password');EDUNL=Date.now()+300000;S.edit=S.edLock;S.edLock=null;return commit()}
+  if(d.act==='edCancel'){S.edLock=null;return commit()}
+  if(d.act==='elToggle'){S.showEL=!S.showEL;return commit()}
+  if(d.act==='edPwSet'){
+    const o=$('edPw0')?$('edPw0').value:'',n=$('edPw1').value;
+    if(S.editH&&pinHash('ed'+o)!==S.editH)return say('Current password is wrong');
+    if(n.length<4)return say('Password must be at least 4 characters');
+    S.editH=pinHash('ed'+n);EDUNL=0;say('Ball editing password saved',1);return commit();
+  }
+  if(d.act==='edPwOff'){
+    const o=$('edPw0')?$('edPw0').value:'';
+    if(S.editH&&pinHash('ed'+o)!==S.editH)return say('Current password is wrong');
+    S.editH=undefined;say('Password removed');return commit();
+  }
+  if(d.act==='fxToggle'){try{localStorage.setItem('cricket-fx',fxOn()?'off':'on')}catch(e){}return render()}
+  if(d.act==='goLive'){const lm=liveMatch();if(lm){S.cur=lm.id;vsel=false;S.tab='match'}return render()}
   if(d.einn!==undefined){S.einn=+d.einn;S.edit=null;return commit()}
   if(d.act==='allB'){S.allB=!S.allB;return commit()}
   if(d.act==='editNo'){S.edit=null;return commit()}
   if(d.act==='editSave'){
     const m=curMatch();if(!m||!S.edit||LIVE.moved)return;
+    if(S.editH&&Date.now()>EDUNL){S.edit=null;return say('Unlock editing with the password first')}
     const bl=m.inn[S.edit.inn].balls,old=bl[S.edit.idx];if(!old)return;
     const t=$('eT').value,r=+$('eR').value,w=$('eW').value,o=$('eO').value,n=$('eN').value,bwl=$('eB').value;
     if(w==='ro'&&!o)return say('Choose who is run out');
     const nb={t,r,bowler:bwl};if(w){nb.w=w;if(o)nb.out=o;if(n)nb.nb=n}
+    nb.ed=1;{const lg=(m.elog=m.elog||[]);lg.push({t:Date.now(),i:S.edit.inn,n:ballNo(bl,S.edit.idx),a:'edit',f:bTxt(old),to:bTxt(nb)});if(lg.length>40)lg.shift()}
     bl[S.edit.idx]=nb;S.edit=null;S.pend=null;say('Ball updated',1);return commit();
   }
   if(d.act==='editDel'){
     const m=curMatch();if(!m||!S.edit||LIVE.moved)return;
+    if(S.editH&&Date.now()>EDUNL){S.edit=null;return say('Unlock editing with the password first')}
+    {const ar=m.inn[S.edit.inn].balls,lg=(m.elog=m.elog||[]);lg.push({t:Date.now(),i:S.edit.inn,n:ballNo(ar,S.edit.idx),a:'delete',f:bTxt(ar[S.edit.idx])});if(lg.length>40)lg.shift()}
     m.inn[S.edit.inn].balls.splice(S.edit.idx,1);S.edit=null;S.undo=[];S.redo=[];say('Ball deleted',1);return commit();
   }
   if(d.act==='exp'){doExport(d.x,d.f);return}
