@@ -189,6 +189,7 @@ function matchNo(m){
   return 'League match '+n+(tot>=n?' of '+tot:'');
 }
 const noPlay=m=>!!(m.nr||m.wo);
+const capOf=(m,id)=>{const n=teamById(id).players.length;return Math.max(1,(m.pps>1?Math.min(m.pps,n):n)-1)};
 const lbl=m=>((m.stage||'league')==='league'?'#'+(leagueList().indexOf(m)+1)+' ':'')+STG[m.stage||'league']+': '+nm(m.a)+' vs '+nm(m.b)+(m.nr?' (no result)':m.wo?' (walkover)':matchInfo(m).done?' (finished)':'');
 const inl=i=>i<2?'Innings '+(i+1):'Super Over innings '+(i-1);
 const fOpts=(a,b)=>(a&&b&&a!==b)?[[a,a,'bat'],[b,a,'bowl'],[b,b,'bat'],[a,b,'bowl']].map(o=>`<option value="${o[0]}" data-tw="${o[1]}" data-tc="${o[2]}">${esc(nm(o[1]))} won toss - chose to ${o[2]}</option>`).join(''):'<option value="">Select both teams first</option>';
@@ -279,7 +280,7 @@ function replay(inn,batPl,bowPl,overs,target,maxWk){
 function getInn(m,idx){
   const inn=m.inn[idx],so=idx>=2;
   const target=idx%2===1?getInn(m,idx-1).st.runs+1:null;
-  return {inn,st:replay(inn,teamById(inn.bat).players,teamById(inn.bow).players,so?1:m.overs,target,so?2:0)};
+  return {inn,st:replay(inn,teamById(inn.bat).players,teamById(inn.bow).players,so?1:m.overs,target,so?2:(m.pps>1?m.pps-1:0))};
 }
 function matchInfo(m){
   if(m.nr){const R0=m.inn.map((_,i)=>getInn(m,i));return {R:R0,cur:0,st:R0[0].st,done:true,needTie:false,result:'No result - 1 point each',winner:null,nr:true}}
@@ -294,7 +295,7 @@ function matchInfo(m){
       winner=cw?ch:m.inn[n-2].bat;
       if(n>2)result=nm(winner)+' won the Super Over';
       else if(cw){
-        const left=teamById(ch).players.length-1-b.wk;
+        const left=capOf(m,ch)-b.wk;
         result=nm(ch)+' won by '+left+' wicket'+(left===1?'':'s');
       }else result=nm(winner)+' won by '+(a.runs-b.runs)+' run'+(a.runs-b.runs===1?'':'s');
     }else if(n===2&&m.tie==='point'){done=true;result='Match tied (1 point each)'}
@@ -344,6 +345,7 @@ function mk(a,b,first,overs,stage,maxOv,extra){
   const [bt,bw]=first===a?[a,b]:[b,a];
   const m={id:uid(),a,b,overs,maxOv,stage,bowler:'',inn:[{bat:bt,bow:bw,balls:[]},{bat:bw,bow:bt,balls:[]}]};
   if(extra){Object.assign(m,extra.props||{});if(extra.item)extra.item.mid=m.id}
+  if(!m.pps)m.pps=S.pps>1?S.pps:11;
   S.matches.push(m);if(!(extra&&extra.item)&&stage==='league')linkSchedTo(m);S.cur=m.id;S.tab='match';commit();
 }
 function nrUi(){const c=$('mNR'),w=$('mWO'),b=$('mCreate');if(b)b.textContent=(w&&w.value)?'Save Walkover':(c&&c.checked)?'Save as No Result':'Create Match'}
@@ -784,7 +786,7 @@ function scoreText(m){
   else{
     const st=mi.st,cur=mi.cur,ovl=cur>=2?1:m.overs;
     let line='CRR '+(st.legal?(st.runs*6/st.legal).toFixed(2):'0.00');
-    if(cur%2===1){const tg=mi.R[cur-1].st.runs+1,need=Math.max(tg-st.runs,0),left=ovl*6-st.legal;line+=' | Target '+tg+' | Need '+need+' from '+left+' balls'+(need>0&&left>0?' (RRR '+(need*6/left).toFixed(2)+')':'')}
+    if(cur%2===1){const tg=mi.R[cur-1].st.runs+1,need=Math.max(tg-st.runs,0),left=ovl*6-st.legal;line+=' | Target '+tg+(mi.done?'':' | Need '+need+' from '+left+' balls'+(need>0&&left>0?' (RRR '+(need*6/left).toFixed(2)+')':''))}
     L.push(line);
     {const wpr=winProb(m,mi);if(wpr)L.push('Win chance: '+nm(wpr.bat)+' '+wpr.c+'% - '+nm(wpr.bow)+' '+(100-wpr.c)+'%')}
     const bs=[st.striker,st.ns].filter(Boolean).map(n=>{const x=st.bat[n]||{r:0,b:0};return n+' '+x.r+'* ('+x.b+')'});
@@ -849,7 +851,11 @@ if(typeof window!=='undefined'){
   window.addEventListener('appinstalled',()=>{DEFP=null;try{say('App installed on this phone',1);render()}catch(x){}});
 }
 const isStandalone=()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}};
+let ICN={},ICSRC='';
+function buildIcons(src){return new Promise(res=>{const im=new Image();im.onload=()=>{const o={};[64,180,192,512].forEach(n=>{const c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d');x.fillStyle='#0b1d33';x.fillRect(0,0,n,n);x.drawImage(im,0,0,n,n);o[n]=c.toDataURL('image/png')});ICN=o;res()};im.onerror=()=>{ICN={};res()};im.src=src})}
+function applyIcon(src){ICSRC=src||'';if(!src){ICN={};setupPWA();return}buildIcons(src).then(setupPWA)}
 function appIcon(n){
+  if(ICN[n])return ICN[n];
   const c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d');
   x.fillStyle='#0b1d33';x.fillRect(0,0,n,n);
   const cx=n/2,r=n*0.3;
@@ -863,16 +869,23 @@ function appIcon(n){
 }
 function setupPWA(){
   try{
-    const icons=[];[192,512].forEach(n=>{const u=appIcon(n);icons.push({src:u,sizes:n+'x'+n,type:'image/png',purpose:'any'},{src:u,sizes:n+'x'+n,type:'image/png',purpose:'maskable'})});
+    document.querySelectorAll('link[rel=manifest],link[rel=apple-touch-icon],link[rel=icon]').forEach(e=>e.remove());
+    const icons=[];[192,512].forEach(n=>{const u=appIcon(n);icons.push({src:u,sizes:n+'x'+n,type:'image/png',purpose:'any'});if(!ICN[n])icons.push({src:u,sizes:n+'x'+n,type:'image/png',purpose:'maskable'})});
     const page=location.origin+location.pathname,base=page.replace(/[^\/]*$/,'');
     const man={id:page,name:VIEW?'Cricket Live Score':(S.tn||'Village Cricket Score'),short_name:VIEW?'Live Score':((S.tn||'Cricket Score').slice(0,12)),start_url:VIEW?location.href:page,scope:base,display:'standalone',orientation:'portrait',background_color:'#0b1d33',theme_color:'#0b1d33',icons};
     const l=document.createElement('link');l.rel='manifest';l.href=URL.createObjectURL(new Blob([JSON.stringify(man)],{type:'application/manifest+json'}));document.head.appendChild(l);
     const a=document.createElement('link');a.rel='apple-touch-icon';a.href=appIcon(180);document.head.appendChild(a);
+    const f=document.createElement('link');f.rel='icon';f.type='image/png';f.href=appIcon(64);document.head.appendChild(f);
   }catch(e){}
 }
 function registerSW(){
   if(!('serviceWorker' in navigator)||!/^https?:$/.test(location.protocol)){SWST='unsupported';return}
   navigator.serviceWorker.register('sw.js').then(()=>{SWST='ok';try{if(typeof caches!=='undefined')caches.open('vcs-cache-v1').then(c=>c.add(location.origin+location.pathname)).catch(()=>{})}catch(x){}try{if(VIEW||S.tab==='data')render()}catch(x){}}).catch(()=>{SWST='missing';try{if(VIEW||S.tab==='data')render()}catch(x){}});
+}
+function iconCard(){
+  return `<div class="card"><h2>App icon</h2><small>The picture shown on the home screen when this app is installed. Use your village or league logo (a square picture works best). Viewers who install the live link get the same icon.</small>
+    <div class="row"><img src="${S.icon||appIcon(192)}" style="width:84px;height:84px;border-radius:18px;border:2px solid #2c5a86"><input type="file" id="iconFile" accept="image/*" style="display:none"><button class="green" data-act="iconPick">Choose icon</button>${S.icon?'<button class="gray" data-act="iconDel">Use default</button>':''}</div>
+    <small>After changing it, remove the app from the home screen and add it again to see the new icon.</small></div>`;
 }
 function installCard(){
   if(isStandalone())return '<div class="card"><h2>Install app</h2><div class="msg">Running as an installed app.</div></div>';
@@ -989,7 +1002,7 @@ function alertHtml(m,mi){
   if(!so){const pp=ppOf(m);if(pp&&st.legal<pp*6)A.push(['pp','Powerplay - '+ov(pp*6-st.legal)+' ov left']);else if(pp&&st.legal===pp*6)A.push(['pp','Powerplay over'])}
   if(!so&&ovl>=2&&st.legal>=(ovl-1)*6&&left>0)A.push(['lo','Last over - '+left+' ball'+s(left)+' left']);
   if(cur%2===1){const need=mi.R[cur-1].st.runs+1-st.runs;if(need>0&&(need<=10||left<=6))A.push(['nd','Need '+need+' run'+s(need)+' from '+left+' ball'+s(left)])}
-  {const bp=teamById(m.inn[cur].bat).players.length-1,cap=so?Math.min(2,bp):bp;if(cap>1&&st.wk===cap-1)A.push(['lw','Last wicket'])}
+  {const bp=capOf(m,m.inn[cur].bat),cap=so?Math.min(2,bp):bp;if(cap>1&&st.wk===cap-1)A.push(['lw','Last wicket'])}
   const mx=so?1:(m.maxOv||Math.ceil(m.overs/5));
   if(!so&&mx>1){
     const lb=st.lastB,f=lb&&st.bowl[lb];
@@ -1001,7 +1014,7 @@ function alertHtml(m,mi){
 function winProb(m,mi){
   const cur=mi.cur;
   if(noPlay(m)||mi.done||mi.needTie||cur!==1)return null;
-  const st=mi.st,f=mi.R[0].st,left=m.overs*6-st.legal,cap=teamById(m.inn[1].bat).players.length-1,wl=cap-st.wk,need=f.runs+1-st.runs;
+  const st=mi.st,f=mi.R[0].st,left=m.overs*6-st.legal,cap=capOf(m,m.inn[1].bat),wl=cap-st.wk,need=f.runs+1-st.runs;
   if(st.done||left<=0||cap<1)return null;
   const o={bat:m.inn[1].bat,bow:m.inn[1].bow};
   if(need<=0)return Object.assign(o,{c:100});
@@ -1270,7 +1283,7 @@ function viewMatch(v){
     const f=st.bowl[m.bowler]||{b:0,r:0,w:0},free=!VIEW&&!LIVE.moved&&!mi.done&&!mi.needTie,needOpen=!m.inn[cur].open&&!m.inn[cur].balls.length;
     let tg='';
     const crr=st.legal?(st.runs*6/st.legal).toFixed(2):'0.00';
-    if(cur%2===1){const p=mi.R[cur-1].st.runs,need=Math.max(p+1-st.runs,0),left=ovl*6-st.legal;tg=`<div class="msg">Target ${p+1} | Need ${need} from ${left} balls${left>0&&need>0?' | RRR '+(need*6/left).toFixed(2):''}</div>`}
+    if(cur%2===1){const p=mi.R[cur-1].st.runs,need=Math.max(p+1-st.runs,0),left=ovl*6-st.legal;tg=mi.done?`<div class="msg">Target ${p+1}</div>`:`<div class="msg">Target ${p+1} | Need ${need} from ${left} balls${left>0&&need>0?' | RRR '+(need*6/left).toFixed(2):''}</div>`}
     const pt=`<div class="partbox" style="padding:6px"><b style="color:#d2b4de">Partnership</b> <span style="color:#fff">${st.runs-st.lr} runs (${st.legal-st.lw} balls)</span></div>${fowHtml(st)}`;
     h+=`<div class="card${VIEW&&isLiveM(m)?' livecard':''}" style="border-left:8px solid ${tc(bt)};${vbg()}">${VIEW&&isLiveM(m)?'<span class="livebadge"><span class="livedot"></span> LIVE</span>':''}${tickHtml(m,mi,needOpen)}<small>${esc(matchNo(m))}${schedLine(m)} | ${so?'SUPER OVER | ':''}${dot(bt)}${esc(nm(bt))} batting | ${dot(bw)}${esc(nm(bw))} bowling | ${ovl} overs</small>${tossLine(m)?'<div><small>'+esc(tossLine(m))+'</small></div>':''}${ibHtml(m,mi)}${duckHtml(m,mi)}
       <div class="score">${st.runs}/${st.wk} <small>(${ov(st.legal)} / ${ovl})</small></div><small>CRR ${crr}</small>${tg}${alertHtml(m,mi)}${winBar(m,mi)}${st.fh&&!mi.done?'<div class="msg">FREE HIT - batter cannot be out (except run out)</div>':''}${pt}
@@ -1281,6 +1294,7 @@ function viewMatch(v){
       ${free&&!m.bowler?'<div class="msg">Select the bowler for this over</div>':''}
       ${free?`<div class="row"><small>Bowler:</small><select id="bowler"><option value="">-- Select bowler --</option>${bowlers.map(p=>`<option ${p===m.bowler?'selected':''} ${bl.has(p)?'disabled':''}>${esc(p)}</option>`).join('')}</select></div>`:''}
       <div class="row">${VIEW?'':'<button class="green" data-act="waShare">Share on WhatsApp</button>'}<button class="gray" data-act="waCopy">Copy score text</button></div>
+      ${VIEW?'':`<div class="row"><small>Players per side:</small><input id="mpps" type="number" min="2" max="30" value="${m.pps||''}" placeholder="all" style="width:70px"><button class="gray" data-act="setPps">Set</button><small>(11 = all out after 10 wickets)</small></div>`}
       ${VIEW?'':S.ask==='resetM'||S.ask==='delM'?`<div class="msg">${S.ask==='delM'?'Delete this match completely?':'Reset this match? All balls will be cleared.'}</div><div class="row"><button class="red" data-act="askYes">Yes</button><button class="gray" data-act="askNo">Cancel</button></div>`:`<div class="row"><button class="gray" data-act="resetM">Reset Match</button><button class="red" data-act="delM">Delete Match</button></div>`}
       ${!VIEW&&LIVE.on&&!S.ask?'<div class="row"><button class="gray" data-tab="live">Hand over scoring</button></div>':''}
     </div>`;
@@ -1292,7 +1306,7 @@ function viewMatch(v){
     }else if(mi.needTie&&!VIEW){
       h+=`<div class="card"><h2>Scores are level!</h2><div class="row">${(m.stage||'league')==='league'&&m.inn.length===2?'<button class="gray" data-act="tiePt">Tie - 1 point each</button>':''}<button class="green" data-act="tieSO">Play Super Over</button></div></div>`;
     }else if(S.pend&&free){
-      const ro=S.pend.w==='ro',ret=S.pend.w==='ret',cap=so?Math.min(2,teamById(bt).players.length-1):teamById(bt).players.length-1;
+      const ro=S.pend.w==='ro',ret=S.pend.w==='ret',cap=so?Math.min(2,capOf(m,bt)):capOf(m,bt);
       const av=teamById(bt).players.filter(p=>p!==st.striker&&p!==st.ns&&(!st.bat[p]||st.bat[p].ret));
       h+=`<div class="card"><h2>${ret?'Retired Hurt':ro?'Run Out':'Wicket'}</h2><div class="row">
         ${ro||ret?`<small>${ro?'Who is out:':'Who retires:'}</small><select id="pOut"><option>${esc(st.striker)}</option><option>${esc(st.ns)}</option></select>`:''}
@@ -1367,7 +1381,8 @@ function viewTeamsV(v){
   v.innerHTML=h;
 }
 function viewTeams(v){
-  let h='<div class="card"><h2>Teams & Players</h2><small>Edit and press Save. Enter players separated by commas or new lines.</small><input type="file" id="logoFile" accept="image/*" style="display:none"><input type="file" id="phFile" accept="image/*" style="display:none"><input type="file" id="tpFile" accept="image/*" style="display:none">';
+  let h='<div class="card"><h2>Players per side</h2><small>How many players bat and field in one match. A team is all out when this number minus 1 wickets fall (11 players = all out at 10). It also decides "won by N wickets". Applies to new matches; you can also set it for one match inside the match card.</small><div class="row"><input id="ppsIn" type="number" min="2" max="30" value="'+(S.pps>1?S.pps:11)+'" style="width:80px"><button class="green" data-act="ppsSave">Save</button></div></div>'+
+    '<div class="card"><h2>Teams & Players</h2><small>Edit and press Save. Enter players separated by commas or new lines.</small><input type="file" id="logoFile" accept="image/*" style="display:none"><input type="file" id="phFile" accept="image/*" style="display:none"><input type="file" id="tpFile" accept="image/*" style="display:none">';
   h+=S.teams.map(t=>`<div class="card" style="border-left:8px solid ${tc(t.id)}"><input id="n-${t.id}" value="${esc(t.name)}" placeholder="Team name"><div class="row"><small>Colour:</small>${PAL.map(c=>`<button class="sw ${tc(t.id)===c?'sel':''}" style="background:${c}" data-col="${c}" data-id="${t.id}"></button>`).join('')}</div>
     <div class="row"><small>Logo:</small>${t.logo?`<span class="lg lg-${t.id}" style="width:44px;height:44px;border-color:${tc(t.id)}"></span>`:'<small>none</small>'}<button class="gray" data-act="logoPick" data-id="${t.id}">Choose logo</button>${t.logo?`<button class="gray" data-act="logoDel" data-id="${t.id}">Remove</button>`:''}</div>
     <div class="row"><small>Team photo:</small>${t.photo?`<img class="tph" src="${t.photo}" style="max-height:90px;width:auto">`:'<small>none</small>'}<button class="gray" data-act="tpPick" data-id="${t.id}">Choose photo</button>${t.photo?`<button class="gray" data-act="tpDel" data-id="${t.id}">Remove</button>`:''}</div>
@@ -1540,7 +1555,7 @@ function viewData(v){
     <div class="row"><button class="green" data-act="exportJson">Download Backup (JSON)</button><label>Import backup: <input type="file" id="importFile" accept=".json"></label></div>
     <div class="row"><button class="gray" data-act="exportCsv">Download Points Table (CSV)</button></div>
     ${S.ask==='reset'?'<div class="msg">All matches and teams of this tournament will be deleted. Your other tournaments are not touched. Are you sure?</div><div class="row"><button class="red" data-act="askYes">Yes, delete all</button><button class="gray" data-act="askNo">Cancel</button></div>':'<div class="row"><button class="red" data-act="reset">Delete all data (reset)</button></div>'}
-    <small>Data is saved in your browser. Download a backup before changing phones.</small></div>${installCard()}${tourCard()}${cloudCard()}${pinCard()}`;
+    <small>Data is saved in your browser. Download a backup before changing phones.</small></div>${installCard()}${iconCard()}${tourCard()}${cloudCard()}${pinCard()}`;
 }
 
 function download(name,text,type){
@@ -1576,7 +1591,7 @@ function tGo(id,fresh){
   clearTimeout(pt);clearTimeout(pr);TGEN++;
   S=snap.S;LIVE=Object.assign({},snap.L||{});LIVE.st=LIVE.on?'Starting...':'Not live';
   try{localStorage.setItem(KEY,JSON.stringify(S));saveLive();localStorage.setItem(TA,id);localStorage.removeItem(TP+id)}catch(e){}
-  VPOLL={};TNEW=false;TDEL=null;mig();
+  VPOLL={};TNEW=false;TDEL=null;mig();applyIcon(S.icon);
   render();push(true);upAssets();
   return true;
 }
@@ -1631,7 +1646,7 @@ async function upAssets(){
   const logos={};S.teams.forEach(t=>{if(t.logo)logos[t.id]=t.logo});
   const phs={},tps={};S.teams.forEach(t=>{if(t.photo)tps[t.id]=t.photo;const ks=Object.keys(t.photos||{});if(ks.length){phs[t.id]={};ks.forEach(n=>{phs[t.id][pk(n)]=t.photos[n]})}});
   try{
-    const r=await fetch(LIVE.url+'/live/'+encodeURIComponent(LIVE.code)+'.json',{method:'PATCH',body:JSON.stringify({key:LIVE.pw,assets:{logos:Object.keys(logos).length?logos:null,photos:Object.keys(phs).length?phs:null,tphotos:Object.keys(tps).length?tps:null,bg:S.bg||null,spons:(()=>{const o={};(S.spons||[]).forEach((x,i)=>{o[x.id]={n:x.n||'',i:x.i,o:i}});return Object.keys(o).length?o:null})()}})});
+    const r=await fetch(LIVE.url+'/live/'+encodeURIComponent(LIVE.code)+'.json',{method:'PATCH',body:JSON.stringify({key:LIVE.pw,assets:{logos:Object.keys(logos).length?logos:null,photos:Object.keys(phs).length?phs:null,tphotos:Object.keys(tps).length?tps:null,bg:S.bg||null,icon:S.icon||null,spons:(()=>{const o={};(S.spons||[]).forEach((x,i)=>{o[x.id]={n:x.n||'',i:x.i,o:i}});return Object.keys(o).length?o:null})()}})});
     if(gen!==TGEN)return;
     if(!r.ok)say('Could not upload the images. Check the database rules in the Live tab.');
   }catch(e){}
@@ -1712,20 +1727,21 @@ async function doPush(){
     else{setLS('Server error '+r.status+' - retrying');retry()}
   }catch(e){setLS('Offline - will retry when internet returns');retry()}
 }
-let VTS=null,VHBT=0,VGOT=false,VPLVT=0,VPLV=-1,VPBUSY=false;
+let VICON='',VTS=null,VHBT=0,VGOT=false,VPLVT=0,VPLV=-1,VPBUSY=false;
 function applyPh(teams){teams.forEach(t=>{if(VLOGOS[t.id])t.logo=VLOGOS[t.id];if(VPH[t.id]){t.photos={};Object.keys(VPH[t.id]).forEach(k=>{try{t.photos[decodeURIComponent(k)]=VPH[t.id][k]}catch(e){}})}if(VTP[t.id])t.photo=VTP[t.id]})}
 async function vAssets(lv){
   if(lv===vlv)return;
   const base=VDB+'/live/'+encodeURIComponent(VCODE)+'/assets/';let c=null;
   try{c=JSON.parse(localStorage.getItem('cricket-va-'+VCODE))}catch(e){}
-  if(c&&c.lv===lv){VLOGOS=c.logos||{};VBG=c.bg||'';VSP=c.spons||[]}
+  if(c&&c.lv===lv){VLOGOS=c.logos||{};VBG=c.bg||'';VSP=c.spons||[];VICON=c.icon||''}
   else{
     const g=async k=>{try{return await (await fetch(base+k+'.json')).json()}catch(e){return null}};
-    const [lg,bg,sp]=await Promise.all([g('logos'),g('bg'),g('spons')]);
-    VLOGOS=lg||{};VBG=bg||'';VSP=sp?Object.values(sp).sort((x,y)=>(x.o||0)-(y.o||0)):[];
-    try{localStorage.setItem('cricket-va-'+VCODE,JSON.stringify({lv,logos:VLOGOS,bg:VBG,spons:VSP}))}catch(e){}
+    const [lg,bg,sp,ic]=await Promise.all([g('logos'),g('bg'),g('spons'),g('icon')]);
+    VLOGOS=lg||{};VBG=bg||'';VSP=sp?Object.values(sp).sort((x,y)=>(x.o||0)-(y.o||0)):[];VICON=ic||'';
+    try{localStorage.setItem('cricket-va-'+VCODE,JSON.stringify({lv,logos:VLOGOS,bg:VBG,spons:VSP,icon:VICON}))}catch(e){}
   }
   vlv=lv;
+  if(VICON!==ICSRC)applyIcon(VICON);
 }
 async function vPhotos(){
   if(!VIEW||VPBUSY||VPLV===VPLVT)return;
@@ -2012,7 +2028,7 @@ async function trLoad(){
     let a={};try{const ar=await fetch(LIVE.url+'/live/'+enc(LIVE.code)+'/assets.json');a=(await ar.json())||{}}catch(e){}
     const lg=a.logos||{};d.teams.forEach(t=>{if(lg[t.id])t.logo=lg[t.id]});
     {const o1=VPH,o2=VTP;VPH=a.photos||{};VTP=a.tphotos||{};applyPh(d.teams);VPH=o1;VTP=o2}
-    S={teams:d.teams,matches:d.matches,tab:'match',cur:d.cur||null,sm:d.sm||null,pot:d.pot,sched:d.sched,tn:d.tn||'',lv:d.lv||0,plv:d.plv||0,hideFx:!!d.hfx,editH:d.eh||undefined,bg:a.bg||'',spons:a.spons?Object.values(a.spons).sort((x,y)=>(x.o||0)-(y.o||0)).map(x=>({id:uid(),n:x.n||'',i:x.i})):[],undo:[],redo:[],pend:null};
+    S={teams:d.teams,matches:d.matches,tab:'match',cur:d.cur||null,sm:d.sm||null,pot:d.pot,sched:d.sched,tn:d.tn||'',lv:d.lv||0,plv:d.plv||0,icon:a.icon||undefined,hideFx:!!d.hfx,editH:d.eh||undefined,bg:a.bg||'',spons:a.spons?Object.values(a.spons).sort((x,y)=>(x.o||0)-(y.o||0)).map(x=>({id:uid(),n:x.n||'',i:x.i})):[],undo:[],redo:[],pend:null};
     mig();TRANSFER=false;TRP='pin';
     try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
     LIVE.st='Taking over...';saveLive();commit();say('You are now the scorer');
@@ -2141,6 +2157,10 @@ document.body.addEventListener('click',e=>{
     localStorage.removeItem(PK);say('PIN removed');return render();
   }
   if(d.act==='pinLock'){try{sessionStorage.removeItem('vcs-open')}catch(e){}LOCK=true;return render()}
+  if(d.act==='setPps'){const m=curMatch();if(!m)return;const v=+$('mpps').value;if(v&&(v<2||v>30))return say('Enter 2 to 30 players, or leave empty');if(v)m.pps=v;else delete m.pps;say(v?'Players per side: '+v:'Using the full squad',1);return commit()}
+  if(d.act==='ppsSave'){const v=+$('ppsIn').value;if(!(v>=2&&v<=30))return say('Enter 2 to 30 players');S.pps=v;say('Saved. New matches use '+v+' players per side.',1);return commit()}
+  if(d.act==='iconPick'){return $('iconFile').click()}
+  if(d.act==='iconDel'){delete S.icon;S.lv=(S.lv||0)+1;applyIcon('');upAssets().then(()=>commit(),()=>commit());return}
   if(d.act==='tmSel'){S.tm=d.id;S.prof=null;return commit()}
   if(d.act==='tNew'){TNEW=true;return render()}
   if(d.act==='tCancel'){TNEW=false;return render()}
@@ -2407,6 +2427,7 @@ document.body.addEventListener('change',e=>{
   }
   if(id==='bowler'){const m=curMatch();if(m){m.bowler=e.target.value;commit()}}
   if(id==='tSel'){tGo(e.target.value);return}
+  if(id==='iconFile'){const f=e.target.files[0];if(!f)return;imgFile(f,512,'image/png',0.92,true,du=>{S.icon=du;S.lv=(S.lv||0)+1;applyIcon(du);upAssets().then(()=>commit(),()=>commit())});e.target.value='';return}
   if(id.startsWith('cap-')){const t=teamById(id.slice(4));if(t){t.cap=e.target.value;say(t.cap?'Captain: '+t.cap:'Captain cleared',1);commit()}return}
   if(id==='mA'||id==='mB')updF();
   if(id==='mNR'){if(e.target.checked&&$('mWO'))$('mWO').value='';nrUi()}
@@ -2435,7 +2456,7 @@ render();
 if(VIEW){vloop();document.addEventListener('visibilitychange',()=>{if(!document.hidden)vpoll()});setInterval(vBadge,10000)}else if(!TRANSFER){if(LIVE.on&&!LIVE.recv&&!LIVE.adm){LIVE.adm=rnd(16);saveLive()}push(true);upAssets()}
 if(!VIEW){setInterval(hvPoll,5000);setInterval(hbTick,30000)}
 if(typeof window!=='undefined')window.addEventListener('hashchange',()=>location.reload());
-setupPWA();registerSW();
+applyIcon(VIEW?'':S.icon);registerSW();
 </script>
 </body>
 </html>
