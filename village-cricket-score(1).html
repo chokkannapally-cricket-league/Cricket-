@@ -1798,10 +1798,16 @@ async function unzipStr(b64){
   const ds=new DecompressionStream('deflate-raw'),w=ds.writable.getWriter();
   w.write(u);w.close();return await new Response(ds.readable).text();
 }
-async function pubDecode(d){
-  if(d&&d.z){if(typeof DecompressionStream==='undefined')throw new Error('nodecomp');const o=JSON.parse(await unzipStr(d.z));return Object.assign({},o,{ts:d.ts,hb:d.hb,lv:d.lv,plv:d.plv})}
-  return d;
+async function pubFill(r,lm,strict){
+  if(lm&&lm.z){const mm=JSON.parse(await unzipStr(lm.z));r.matches=(r.matches||[]).map(m=>m&&m.lmStub&&m.id===mm.id?mm:m)}
+  if(strict&&(r.matches||[]).some(m=>m&&m.lmStub))return null;
+  r.matches=(r.matches||[]).filter(m=>!(m&&m.lmStub));return r;
 }
+async function pubDecode(d){
+  if(d&&d.z){if(typeof DecompressionStream==='undefined')throw new Error('nodecomp');const str=await unzipStr(d.z),o=JSON.parse(str);VBASE=str;VBTS=d.bts===undefined?null:d.bts;VMETA={lv:d.lv,plv:d.plv};return await pubFill(Object.assign({},o,{ts:d.ts,hb:d.hb,lv:d.lv,plv:d.plv,bts:d.bts}),d.lm)}
+  VBASE=null;return d;
+}
+let LASTB=null;
 function push(now){if(!LIVE.on||VIEW)return;clearTimeout(pt);pt=setTimeout(doPush,now?0:500)}
 const retry=()=>{clearTimeout(pr);pr=setTimeout(()=>push(true),6000)};
 async function doPush(){
@@ -1809,17 +1815,27 @@ async function doPush(){
   setLS('Syncing...');
   try{
     const core={teams:S.teams.map(({logo,photos,photo,...t})=>t),matches:S.matches,cur:S.cur,sm:S.sm,pot:S.pot,sched:S.sched,tn:S.tn||'',hfx:S.hideFx?1:0,eh:S.editH||''};
-    let pub=null;
-    if(typeof CompressionStream!=='undefined'){try{pub={z:await zipStr(JSON.stringify(core)),lv:S.lv||0,plv:S.plv||0,ts:Date.now()}}catch(e){pub=null}}
-    if(!pub)pub=Object.assign({},core,{lv:S.lv||0,plv:S.plv||0,ts:Date.now()});
+    let pub=null,part=null,bj='';const ts=Date.now();
+    if(typeof CompressionStream!=='undefined'){try{
+      const lm0=S.matches.find(x=>x.id===S.cur);let lid=null;try{if(lm0&&!noPlay(lm0)&&!matchInfo(lm0).done)lid=lm0.id}catch(e){}
+      const base=Object.assign({},core,{matches:core.matches.map(m=>m.id===lid?{id:m.id,lmStub:1}:m)});
+      bj=JSON.stringify(base)+'|'+(S.lv||0)+'|'+(S.plv||0);
+      const lm=lid?{z:await zipStr(JSON.stringify(lm0))}:null;
+      if(bj===LASTB&&lm)part={ts,lm};
+      else pub={z:await zipStr(JSON.stringify(base)),lv:S.lv||0,plv:S.plv||0,ts,bts:ts,lm};
+    }catch(e){pub=null;part=null}}
+    if(!pub&&!part)pub=Object.assign({},core,{lv:S.lv||0,plv:S.plv||0,ts});
     if(gen!==TGEN)return;
-    const r=await fetch(LIVE.url+'/live/'+encodeURIComponent(LIVE.code)+'.json',{method:'PATCH',body:JSON.stringify({key:LIVE.pw,...(LIVE.adm?{admin:LIVE.adm}:{}),pub})});
+    const U0=LIVE.url+'/live/'+encodeURIComponent(LIVE.code);
+    const r=part?await fetch(U0+'/pub.json',{method:'PATCH',body:JSON.stringify(part)}):await fetch(U0+'.json',{method:'PATCH',body:JSON.stringify({key:LIVE.pw,...(LIVE.adm?{admin:LIVE.adm}:{}),pub})});
     if(gen!==TGEN)return;
+    LASTB=r.ok?(pub&&bj?bj:LASTB):null;
     if(r.ok)setLS('Live - synced at '+new Date().toLocaleTimeString());
     else if(r.status===401||r.status===403){if(LIVE.hv||LIVE.recv)return moved();LIVE.on=false;saveLive();setLS('Rejected. This match code is already used with another password (this happens after a handover: take over by link, or use a new code), or the database rules are not published. Live stopped.');render()}
     else{setLS('Server error '+r.status+' - retrying');retry()}
   }catch(e){setLS('Offline - will retry when internet returns');retry()}
 }
+let VBASE=null,VBTS=null,VMETA={lv:0,plv:0},VCHG=Date.now();
 let VICON='',VTS=null,VHBT=0,VGOT=false,VPLVT=0,VPLV=-1,VPBUSY=false;
 function applyPh(teams){teams.forEach(t=>{if(VLOGOS[t.id])t.logo=VLOGOS[t.id];if(VPH[t.id]){t.photos={};Object.keys(VPH[t.id]).forEach(k=>{try{t.photos[decodeURIComponent(k)]=VPH[t.id][k]}catch(e){}})}if(VTP[t.id])t.photo=VTP[t.id]})}
 async function vAssets(lv){
@@ -1866,14 +1882,16 @@ async function vpoll(){
       VHBT=Date.now();VGOT=true;VTS=null;VST='Waiting for the scorer to start...';VHB=hb||0;
       if(S.matches.length||S.teams.length){S.teams=[];S.matches=[];S.cur=null;S.sm=null;S.pot=null;S.sched=null;S.tn='';vlast='';render()}
     }else if(ts!==VTS||!VGOT){
-      const d=await pubDecode(await jf(base+'.json'));
+      let d=null;
+      if(VBASE&&VGOT&&VBTS!==null){const bts=await jf(base+'/bts.json');if(bts===VBTS){const lm=await jf(base+'/lm.json');if(lm&&lm.z)d=await pubFill(Object.assign(JSON.parse(VBASE),{ts,lv:VMETA.lv,plv:VMETA.plv,bts}),lm,true)}}
+      if(!d)d=await pubDecode(await jf(base+'.json'));
       VGOT=true;VHBT=Date.now();
       if(!d||!d.matches&&!d.teams){VST='Waiting for the scorer to start...';VHB=d&&d.hb?d.hb:0;VTS=null}
       else{
         VTS=ts;vState(d.ts,d.hb);
         const {hb:_h,ts:_t,...rest}=d,j=JSON.stringify(rest);
         if(j!==vlast){
-          vlast=j;const k={tab:S.tab,cur:S.cur,sm:S.sm,prof:S.prof,showAll:S.showAll,tm:S.tm,allB:S.allB,einn:S.einn};
+          vlast=j;VCHG=Date.now();const k={tab:S.tab,cur:S.cur,sm:S.sm,prof:S.prof,showAll:S.showAll,tm:S.tm,allB:S.allB,einn:S.einn};
           d.teams=d.teams||[];d.matches=d.matches||[];if(d.sched)d.sched.items=d.sched.items||[];
           d.teams.forEach(t=>t.players=t.players||[]);
           d.matches.forEach(m=>m.inn.forEach(i=>i.balls=i.balls||[]));
@@ -1898,7 +1916,7 @@ async function vpoll(){
   vBadge();
 }
 function vloop(){
-  vpoll().finally(()=>{const idle=VSTOP||(VHB>0&&Date.now()-VHB>180000);setTimeout(vloop,document.hidden?10000:idle?30000:4000)});
+  vpoll().finally(()=>{const idle=VSTOP||(VHB>0&&Date.now()-VHB>180000);setTimeout(vloop,document.hidden?10000:idle?30000:(Date.now()-VCHG<120000?5000:12000))});
 }
 function viewLive(v){
   const ok=LIVE.url&&LIVE.code;
@@ -2220,7 +2238,7 @@ document.body.addEventListener('click',e=>{
   if(navigator.vibrate)navigator.vibrate(d.w?120:40);
   if(LOCK&&d.act!=='unlock')return;
   if(TRANSFER&&!['trGo','trRetry','unlock'].includes(d.act))return;
-  if(VIEW&&!(d.tab||d.act==='showMore'||d.pick||d.sm||d.act==='pdf'||d.act==='pdfShare'||d.act==='img'||d.act==='imgShare'||d.act==='poster'||d.act==='posterShare'||d.act==='vote'||d.act==='fxToggle'||d.act==='goLive'||d.act==='tmSel'||d.act==='allB'||d.einn!==undefined||d.act==='exp'||d.act==='waCopy'||d.act==='installApp'||d.prof!==undefined))return;
+  if(VIEW&&!(d.tab||d.act==='showMore'||d.pick||d.sm||d.act==='pdf'||d.act==='pdfShare'||d.act==='img'||d.act==='imgShare'||d.act==='poster'||d.act==='posterShare'||d.act==='cel'||d.act==='vote'||d.act==='fxToggle'||d.act==='goLive'||d.act==='tmSel'||d.act==='allB'||d.einn!==undefined||d.act==='exp'||d.act==='waCopy'||d.act==='installApp'||d.prof!==undefined))return;
   if(d.tab){S.tab=d.tab;S.pend=null;S.ask=null;S.prof=null;S.edit=null;S.einn=undefined;return commit()}
   if(d.pick){S.cur=d.pick;vsel=true;S.pend=null;S.ask=null;S.edit=null;S.einn=undefined;S.tab='match';return commit()}
   if(d.col){
