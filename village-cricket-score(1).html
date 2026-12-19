@@ -30,7 +30,7 @@ textarea{width:100%;box-sizing:border-box;min-height:90px}
 small{color:#9fc4e8}
 .msg{color:#ffd166;font-weight:600}
 button.sw{width:30px;height:30px;border-radius:50%;padding:0;border:3px solid transparent}button.sw.sel{border-color:#fff}
-.sprow{display:flex;flex-wrap:wrap;gap:12px;padding:6px 0}.spi{flex:1 1 calc(50% - 12px);min-width:130px;text-align:center}.spi img{width:100%;height:88px;object-fit:contain;background:#fff;border-radius:12px;padding:6px;box-sizing:border-box}.spn{font-size:.9rem;font-weight:700;color:#fff;margin-top:5px}
+.sprow{display:flex;flex-wrap:wrap;gap:12px;padding:6px 0}.spi{flex:1 1 calc(50% - 12px);min-width:130px;text-align:center}.spi img{width:100%;height:88px;object-fit:contain;background:transparent;border-radius:12px;padding:6px;box-sizing:border-box}.spn{font-size:.9rem;font-weight:700;color:#fff;margin-top:5px}
 .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0 14px}.tile{border-radius:10px;padding:8px 4px;text-align:center}.tile .tv{font-size:1.15rem;font-weight:800;line-height:1.2}.tile .tl{font-size:.66rem;margin-top:3px;opacity:.85}
 .t-n{background:#1d3a57;color:#cfe3f7}.t-or{background:#4d2e0f;color:#ffb366}.t-r{background:#4d1a17;color:#ff9a8f}.t-g{background:#12402a;color:#7ee0a6}.t-t{background:#0f3d3a;color:#76e0d0}.t-b{background:#14395e;color:#7cc0ff}.t-p{background:#3a2155;color:#d7b4f3}.t-y{background:#4a3d0a;color:#ffdf6b}.t-gr{background:#2d3640;color:#c3ccd4}
 .ph{display:flex;align-items:center;gap:10px;justify-content:space-between}.pn{font-size:1.35rem;font-weight:800}.pt{font-size:.85rem;color:#9fc4e8}
@@ -189,7 +189,7 @@ button.xw{background:#d68910}button.xn{background:#ba4a00}button.xb{background:#
 .spsc{position:fixed;inset:0;z-index:10001;background:radial-gradient(circle at 50% 30%,#1b3a63,#050b16 75%);color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px}
 .spsc .sl{animation:slin .8s ease both;max-width:92%}.spsc .sl-k{letter-spacing:4px;color:#ffd166;font-weight:800;font-size:.9rem}
 .spsc .sl-t{font-size:2.6rem;font-weight:900;line-height:1.1;margin:10px 0;text-shadow:0 4px 18px #000}.spsc .sl-a{font-size:3.4rem;font-weight:900;color:#ffd700;text-shadow:0 0 22px #b8860b}
-.spsc img{max-width:70vw;max-height:38vh;object-fit:contain;border-radius:16px;background:#fff;padding:10px}.spsc .x{position:absolute;top:12px;right:16px;font-size:1.6rem;opacity:.7}
+.spsc img{max-width:70vw;max-height:38vh;object-fit:contain;border-radius:16px;background:transparent;padding:10px}.spsc .x{position:absolute;top:12px;right:16px;font-size:1.6rem;opacity:.7}
 .spsc .dots{position:absolute;bottom:18px;left:0;right:0;display:flex;justify-content:center;gap:6px}.spsc .dots i{width:8px;height:8px;border-radius:50%;background:#fff3}.spsc .dots i.on{background:#ffd166}
 @keyframes slin{from{opacity:0;transform:translateY(24px) scale(.96)}}
 .pcard{position:relative;border-radius:16px;padding:14px;margin:8px 0;color:#fff;text-align:center}.pcard .pcl{width:92px;height:92px;object-fit:contain;border-radius:14px;background:rgba(0,0,0,.4)}
@@ -309,30 +309,33 @@ const tossLine=m=>m.toss&&teamById(m.toss.w)?nm(m.toss.w)+' won the toss and cho
 /* ---------- Telugu commentary, ties, awards tab, playoff chances ---------- */
 let CML=localStorage.getItem('cm-lang')||'te',OSEL={};
 const TEP={
- dot:[c=>`${c.bn} వేసిన బంతిని ${c.sn} జాగ్రత్తగా డిఫెన్స్ చేశారు. పరుగు లేదు.`,c=>`డాట్ బాల్! ${c.bn} బౌలింగ్‌లో ${c.sn} కు పరుగు దొరకలేదు.`,c=>`లైన్ అండ్ లెంగ్త్ అద్భుతం - ${c.sn} బంతిని ఆపేశారు, పరుగు లేదు.`],
- r1:[c=>`${c.bn} బంతికి ${c.sn} సింగిల్ తీసి స్ట్రైక్ రొటేట్ చేశారు.`,c=>`ఒక పరుగు - ${c.sn} గ్యాప్‌లో ఆడి సింగిల్ పూర్తి చేశారు.`],
- r2:[c=>`రెండు పరుగులు! ${c.sn} వికెట్ల మధ్య వేగంగా పరిగెత్తారు.`,c=>`${c.bn} బంతిని ${c.sn} గ్యాప్‌లోకి పంపి రెండు పరుగులు తీశారు.`],
- r3:[c=>`మూడు పరుగులు! ${c.sn} ఫీల్డర్లను పరుగులు పెట్టించారు.`],
+ dot:[c=>`${c.bn} బౌలింగ్‌లో ${c.sn} ఆచితూచి డిఫెన్స్ ఆడారు. పరుగు రాలేదు.`,c=>`డాట్ బాల్. ${c.bn} సరైన లైన్‌లో వేశారు, ${c.sn} కు పరుగు దక్కలేదు.`,c=>`${c.sn} బంతిని బ్యాట్‌తో ఆపేశారు, పరుగు లేదు.`,c=>`గట్టి లెంగ్త్‌తో ${c.bn} బ్యాటర్‌ను కట్టడి చేశారు - డాట్ బాల్.`,c=>`${c.sn} కు ఈ బంతి కొంచెం కష్టంగా అనిపించింది. పరుగు లేదు.`,c=>`పరుగు తీసే అవకాశమే లేదు. ${c.bn} కు మరో డాట్ బాల్.`],
+ dotP:[c=>`వరుసగా ${c.ds} డాట్ బాల్స్! ${c.bn} ఒత్తిడి పెంచుతున్నారు.`,c=>`${c.sn} పై ఒత్తిడి పెరుగుతోంది - ${c.ds} బంతులుగా పరుగు లేదు.`,c=>`బౌలర్ ${c.bn} పట్టు బిగించారు. వరుసగా ${c.ds} డాట్ బాల్స్.`],
+ r1:[c=>`${c.bn} బంతికి ${c.sn} సింగిల్ తీసి స్ట్రైక్ మార్చారు.`,c=>`ఒక పరుగు. ${c.sn} ఇప్పుడు ${c.sr} (${c.sbb} బంతులు).`,c=>`చక్కటి టైమింగ్‌తో ${c.sn} ఒక పరుగు రాబట్టారు.`,c=>`సింగిల్ తీసి ${c.sn} భాగస్వామికి స్ట్రైక్ ఇచ్చారు.`],
+ r2:[c=>`రెండు పరుగులు! ${c.sn} వికెట్ల మధ్య చురుగ్గా పరిగెత్తారు.`,c=>`గ్యాప్ దొరికింది - ${c.sn} రెండు పరుగులు పూర్తి చేశారు.`,c=>`ఫీల్డర్లను పరిగెత్తిస్తూ ${c.sn} రెండు పరుగులు తీశారు.`],
+ r3:[c=>`మూడు పరుగులు! ${c.sn} అద్భుతంగా పరిగెత్తారు, బౌండరీ కోసం ఫీల్డర్లు శ్రమించారు.`,c=>`వికెట్ల మధ్య వేగం - ${c.sn} మూడు పరుగులు రాబట్టారు.`],
  rn:[c=>`${c.sn} ${c.r} పరుగులు రాబట్టారు.`],
- four:[c=>`ఫోర్! ${c.bn} బంతిని ${c.sn} బౌండరీకి తరలించారు.`,c=>`అద్భుతమైన షాట్! బంతి బౌండరీ దాటింది - ఫోర్!`,c=>`చూడచక్కని బౌండరీ! ${c.sn} బ్యాట్ నుంచి మరో ఫోర్.`],
- six:[c=>`సిక్సర్! ${c.sn} బంతిని స్టేడియం బయటకు పంపారు!`,c=>`అదిరిపోయే సిక్స్! ${c.bn} బంతికి ${c.sn} భారీ షాట్ కొట్టారు.`,c=>`బంతి గాల్లోకి... బౌండరీ అవతల! ${c.sn} నుంచి సిక్స్!`],
- wd:[c=>`వైడ్! ${c.bn} లైన్ తప్పారు${c.r?', అదనంగా '+c.r+' పరుగులు':''}.`,c=>`వైడ్ బాల్${c.r?' + '+c.r+' పరుగులు':''}. ${c.bn} బౌలింగ్‌లో ఒక అదనపు పరుగు.`],
- nb:[c=>`నో బాల్! ${c.bn} క్రీజ్ దాటి వేశారు.${c.r?' బ్యాట్ నుంచి '+c.r+' పరుగులు.':''} తదుపరి బంతి ఫ్రీ హిట్!`],
+ four:[c=>`ఫోర్! ${c.bn} బంతిని ${c.sn} బౌండరీకి తరలించారు. ${c.sn} ${c.sr} (${c.sbb}).`,c=>`అద్భుతమైన షాట్! బంతి బౌండరీ దాటింది - ఫోర్!`,c=>`చూడచక్కని బౌండరీ! ${c.sn} బ్యాట్ నుంచి మరో ఫోర్.`,c=>`ఫీల్డర్లకు అందనంత వేగంగా బంతి బౌండరీకి చేరింది. నాలుగు పరుగులు!`,c=>`${c.bn} బంతికి ${c.sn} దీటైన సమాధానం ఇచ్చారు - ఫోర్!`],
+ fourD:[c=>`డాట్ బాల్స్ తర్వాత బౌండరీ! ${c.sn} ఒత్తిడిని పటాపంచలు చేశారు - ఫోర్!`,c=>`సరైన సమయంలో ఫోర్! ${c.sn} ఒత్తిడి నుంచి బయటపడ్డారు.`],
+ six:[c=>`సిక్సర్! ${c.sn} బంతిని స్టేడియం బయటకు పంపారు!`,c=>`అదిరిపోయే సిక్స్! ${c.bn} బంతికి ${c.sn} భారీ షాట్ కొట్టారు.`,c=>`బంతి గాల్లోకి... బౌండరీ అవతల! ${c.sn} నుంచి సిక్స్!`,c=>`ప్రేక్షకుల్లో ఉత్సాహం! ${c.sn} బ్యాట్ నుంచి భారీ సిక్సర్. ${c.sn} ${c.sr} (${c.sbb}).`,c=>`${c.bn} కు చుక్కలు చూపిస్తున్నారు ${c.sn} - సిక్స్!`],
+ sixD:[c=>`ఒత్తిడిలో ఉన్నప్పటికీ ${c.sn} భారీ సిక్సర్‌తో సమాధానమిచ్చారు!`,c=>`డాట్ బాల్స్ తర్వాత సిక్సర్! ${c.sn} ఆటను మలుపు తిప్పే ప్రయత్నం చేస్తున్నారు.`],
+ wd:[c=>`వైడ్! ${c.bn} లైన్ తప్పారు${c.r?', అదనంగా '+c.r+' పరుగులు':''}.`,c=>`వైడ్ బాల్${c.r?' + '+c.r+' పరుగులు':''}. ${c.bn} తన బౌలింగ్‌పై నియంత్రణ కోల్పోయారు.`,c=>`అదనపు పరుగు - వైడ్. ${c.bn} ఈ బంతిని మళ్లీ వేయాల్సిందే.`],
+ nb:[c=>`నో బాల్! ${c.bn} క్రీజ్ దాటి వేశారు.${c.r?' బ్యాట్ నుంచి '+c.r+' పరుగులు.':''} తదుపరి బంతి ఫ్రీ హిట్!`,c=>`నో బాల్! ఓవర్‌స్టెప్ - ${c.bn} ఖరీదైన తప్పిదం.${c.r?' '+c.r+' పరుగులు.':''} ఫ్రీ హిట్ రాబోతోంది!`],
  bye:[c=>`${c.bn} బంతికి ${c.r} బై పరుగులు.`],lb:[c=>`${c.r} లెగ్ బై పరుగులు.`],
- out:[c=>`వికెట్! ${c.bn} బౌలింగ్‌లో ${c.o} అవుట్!`,c=>`అవుట్! ${c.o} పెవిలియన్ బాట పట్టారు - ${c.bn} ఖాతాలో వికెట్.`,c=>`${c.bn} కు బ్రేక్‌త్రూ! ${c.o} ఇన్నింగ్స్ ముగిసింది.`],
- ro:[c=>`రన్ అవుట్! ${c.o} క్రీజ్ చేరుకోలేకపోయారు${c.r?' ('+c.r+' పరుగుల తర్వాత)':''}.`],
+ out:[c=>`వికెట్! ${c.bn} బౌలింగ్‌లో ${c.o} అవుట్! ${c.o} ${c.or} (${c.ob}) చేశారు.`,c=>`అవుట్! ${c.o} పెవిలియన్ బాట పట్టారు - ${c.bn} ఖాతాలో ${c.w}వ వికెట్.`,c=>`${c.bn} కు బ్రేక్‌త్రూ! ${c.o} ${c.or} పరుగుల వద్ద వెనుదిరిగారు.`,c=>`కీలకమైన వికెట్! స్కోరు ${c.runs}/${c.wk} వద్ద ${c.o} నిష్క్రమించారు.`,c=>`${c.bn} సంబరాలు చేసుకుంటున్నారు - ${c.o} అవుట్!`],
+ ro:[c=>`రన్ అవుట్! ${c.o} క్రీజ్ చేరుకోలేకపోయారు${c.r?' ('+c.r+' పరుగుల తర్వాత)':''}.`,c=>`పరుగు కోసం ప్రయత్నించి ${c.o} రన్ అవుట్ అయ్యారు - ${c.or} (${c.ob}).`],
  fhNo:[c=>` - ఫ్రీ హిట్ కావడంతో నాటౌట్!`],
  ret:[c=>`${c.o} రిటైర్డ్ హర్ట్ అయ్యారు. ${c.nb} క్రీజ్‌లోకి వచ్చారు.`],
  hat:[c=>`హ్యాట్రిక్! ${c.bn} వరుసగా మూడు బంతులకు మూడు వికెట్లు తీశారు!`],
- fifty:[c=>`అర్ధ సెంచరీ! ${c.sn} 50 పరుగులు పూర్తి చేశారు - ప్రేక్షకుల చప్పట్లు!`],
- ton:[c=>`సెంచరీ! ${c.sn} శతకం పూర్తి చేశారు, అద్భుత ఇన్నింగ్స్!`],
+ fifty:[c=>`అర్ధ సెంచరీ! ${c.sn} 50 పరుగులు పూర్తి చేశారు - ప్రేక్షకుల చప్పట్లు!`,c=>`${c.sn} నుంచి నిలకడైన ఇన్నింగ్స్ - అర్ధ శతకం పూర్తి!`],
+ ton:[c=>`సెంచరీ! ${c.sn} శతకం పూర్తి చేశారు, అద్భుత ఇన్నింగ్స్!`,c=>`శతకం! ${c.sn} తన ఇన్నింగ్స్‌తో ప్రేక్షకులను మంత్రముగ్ధులను చేశారు!`],
  big:[c=>`${c.q} పరుగులు! ${c.sn} అసాధారణ ఇన్నింగ్స్!`],
- allout:[c=>`ఆలౌట్! ${c.runs} పరుగులకు ఇన్నింగ్స్ ముగిసింది.`],
+ allout:[c=>`ఆలౌట్! ${c.runs} పరుగులకు ఇన్నింగ్స్ ముగిసింది.`,c=>`చివరి వికెట్ పడింది! జట్టు ${c.runs} పరుగులకు ఆలౌట్ అయింది.`],
  pship:[c=>`${c.q} పరుగుల భాగస్వామ్యం! ${c.x} - ${c.y} జోడీ అద్భుతంగా ఆడుతున్నారు.`],
  near:[c=>`${c.sn} ${c.q===45?'అర్ధ సెంచరీ':'సెంచరీ'}కి చేరువలో ఉన్నారు - ${c.r} పరుగులు!`],
  lastC:[c=>`ఆఖరి ఓవర్! గెలవడానికి 6 బంతుల్లో ${c.need} పరుగులు కావాలి.`],
  lastF:[c=>`ఆఖరి ఓవర్ ప్రారంభం! ప్రస్తుత స్కోరు ${c.runs}/${c.wk}.`],
- eov:[c=>`${c.n}వ ఓవర్ ముగిసింది. ఈ ఓవర్‌లో ${c.orr} పరుగులు. స్కోరు ${c.runs}/${c.wk}.`]
+ eov:[c=>{const h=c.maid?`${c.n}వ ఓవర్ ముగిసింది - ${c.bn} నుంచి అద్భుతమైన మెయిడెన్ ఓవర్!`:c.orr>=14?`${c.n}వ ఓవర్ ముగిసింది. ఖరీదైన ఓవర్ - ${c.orr} పరుగులు వచ్చాయి.`:c.orr<=3?`${c.n}వ ఓవర్ ముగిసింది. పొదుపైన ఓవర్ - కేవలం ${c.orr} పరుగులు.`:`${c.n}వ ఓవర్ ముగిసింది. ఈ ఓవర్‌లో ${c.orr} పరుగులు.`;return h+` స్కోరు ${c.runs}/${c.wk}.`+(c.need!=null?(c.need>0?` గెలవడానికి ${c.left} బంతుల్లో ${c.need} పరుగులు కావాలి, రిక్వైర్డ్ రేట్ ${c.rrr}.`:''):(c.crr?` రన్ రేట్ ${c.crr}.`:''))}]
 };
 const teP=(k,c,sd)=>{const a=TEP[k];return a[Math.abs(sd||0)%a.length](c)};
 document.addEventListener('change',e=>{const i=e.target.id;if(i==='oS'||i==='oN'){const m=curMatch();if(!m)return;const k=m.id+'|'+matchInfo(m).cur;if(OSEL.k!==k)OSEL={k};OSEL[i==='oS'?'s':'n']=e.target.value}});
@@ -395,7 +398,7 @@ function matchSum(m,lang){
   if(m.mom)L.push(te?`మ్యాన్ ఆఫ్ ది మ్యాచ్: ${m.mom} (${nm(m.momT)})`:`Man of the Match: ${m.mom} (${nm(m.momT)})`);
   return L;
 }
-const sumBox=m=>{let L;try{L=matchSum(m,CML)}catch(e){return ''}return `<div class="msum"><b>${CML==='te'?'మ్యాచ్ సారాంశం':'Match Summary'}</b>${L.slice(1).map(x=>'<div>'+esc(x)+'</div>').join('')}<div class="row"><button class="green" data-act="sumShare" data-id="${m.id}">Share on WhatsApp</button></div></div>`};
+const sumBox=m=>{let L;try{L=matchSum(m,CML)}catch(e){return ''}return `<div class="msum"><b>${CML==='te'?'మ్యాచ్ సారాంశం':'Match Summary'}</b>${L.slice(1).map(x=>'<div>'+esc(x)+'</div>').join('')}${VIEW?'':`<div class="row"><button class="green" data-act="sumShare" data-id="${m.id}">Share on WhatsApp</button></div>`}</div>`};
 function sumShare(m){const text=matchSum(m,CML).join('\n');if(navigator.share)navigator.share({text}).catch(()=>{});else window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank')}
 function spScreen(){
   const sp=(VIEW?VSP:(S.spons||[])).slice(0,12),pz=S.prizes||[],ch=champOf(),SL=[];
@@ -413,7 +416,7 @@ function playerCardHtml(t,n,o){
   const sr=o.balls?(o.runs*100/o.balls).toFixed(0):'-',ec=o.bb?(o.br*6/o.bb).toFixed(1):'-',mom=S.matches.filter(m=>m.mom===n&&m.momT===t).length;
   PCS={t,n,runs:o.runs,sr,f4:o.f4,s6:o.s6,w:o.bw,ec,mom,hs:o.hs<0?'-':o.hs+(o.hsNo?'*':'')};
   const L=logoOf(t),g=(v,l)=>`<div><b>${v}</b><small>${l}</small></div>`;
-  return `<div class="card pcard${thC(t)}" style="${thS(t)||'--t2:#ffd166;'}${thOf(t)?'':'background:linear-gradient(135deg,#1b3a63,#0b1d33);'}"><div>${L?`<img class="pcl" src="${L}">`:''}</div><div class="pcn">${pav(t,n,54)}${esc(n)}</div><div class="pct">${esc(nm(t))}</div><div class="pcg">${g(o.runs,'Runs')}${g(sr,'Strike rate')}${g(o.f4+'/'+o.s6,'4s / 6s')}${g(o.bw,'Wickets')}${g(ec,'Economy')}${g(mom,'Man of Match')}</div><div class="row" style="justify-content:center"><button class="green" data-act="pcImg">Share player card</button></div></div>`;
+  return `<div class="card pcard${thC(t)}" style="${thS(t)||'--t2:#ffd166;'}${thOf(t)?'':'background:linear-gradient(135deg,#1b3a63,#0b1d33);'}"><div>${L?`<img class="pcl" src="${L}">`:''}</div><div class="pcn">${pav(t,n,54)}${esc(n)}</div><div class="pct">${esc(nm(t))}</div><div class="pcg">${g(o.runs,'Runs')}${g(sr,'Strike rate')}${g(o.f4+'/'+o.s6,'4s / 6s')}${g(o.bw,'Wickets')}${g(ec,'Economy')}${g(mom,'Man of Match')}</div>${VIEW?'':`<div class="row" style="justify-content:center"><button class="green" data-act="pcImg">Share player card</button></div>`}</div>`;
 }
 function pcImage(){
   const P=PCS;if(!P)return;const h=thOf(P.t),c=h?h.c:[tc(P.t),'#ffd166','#0b1d33'],W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
@@ -431,7 +434,7 @@ function pcImage(){
 }
 function prizeCard(){
   const pz=S.prizes||[];
-  return `<div class="card"><h2>Prizes &amp; Sponsors Screen</h2>${pz.length?`<table class="pt2 chn">${pz.map(x=>`<tr><td><b>${esc(x.t)}</b></td><td>${esc(x.a)}</td></tr>`).join('')}</table>`:'<small>No prizes added yet.</small>'}${VIEW?'':`<textarea id="prTx" rows="5" style="width:100%;box-sizing:border-box" placeholder="One per line: Title | Amount&#10;Champions | Rs 10,000 + Trophy&#10;Runner-up | Rs 5,000">${esc(pz.map(x=>x.t+' | '+x.a).join('\\n'))}</textarea><div class="row"><button class="green" data-act="prSave">Save prizes</button></div><small>Sponsor logos are added in the Match tab under Sponsors.</small>`}<div class="row"><button class="green" data-act="spScreen">&#127942; Show prize &amp; sponsor screen</button></div></div>`;
+  return `<div class="card"><h2>Prizes &amp; Sponsors Screen</h2>${pz.length?`<table class="pt2 chn">${pz.map(x=>`<tr><td><b>${esc(x.t)}</b></td><td>${esc(x.a)}</td></tr>`).join('')}</table>`:'<small>No prizes added yet.</small>'}${VIEW?'':`<textarea id="prTx" rows="5" style="width:100%;box-sizing:border-box" placeholder="One per line: Title | Amount&#10;Champions | Rs 10,000 + Trophy&#10;Runner-up | Rs 5,000">${esc(pz.map(x=>x.t+' | '+x.a).join('\n'))}</textarea><div class="row"><button class="green" data-act="prSave">Save prizes</button></div><small>Sponsor logos are added in the Match tab under Sponsors.</small>`}<div class="row"><button class="green" data-act="spScreen">&#127942; Show prize &amp; sponsor screen</button></div></div>`;
 }
 
 const nrrF=(rf,bf,ra,ba)=>(bf&&ba)?rf/(bf/6)-ra/(ba/6):0;
@@ -521,12 +524,12 @@ function replay(inn,batPl,bowPl,overs,target,maxWk){
     {
       const bn=ball.bowler,nr=n=>n+' run'+(n===1?'':'s');
       const bl=legal?(Math.floor((st.legal-1)/6)+'.'+((st.legal-1)%6+1)):(Math.floor(st.legal/6)+'.'+(st.legal%6+1));
-      let tx,k='';const sd=st.runs*3+st.legal*5+st.wk*11+(ball.r||0),TE=CML==='te';
+      let tx,k='';const sd=st.runs*3+st.legal*5+st.wk*11+(ball.r||0),TE=CML==='te';const ds0=st.ds||0;if(legal)st.ds=total===0?ds0+1:0;
       if(t==='wd'){tx=TE?teP('wd',{bn,r},sd):bn+': Wide'+(r?' + '+nr(r):'');k='x'}
       else if(t==='nb'){tx=TE?teP('nb',{bn,r},sd):bn+' to '+sn+': NO BALL!'+(r?' '+nr(r)+' off the bat.':'')+' Free hit next';k='x'}
       else if(t==='bye'||t==='lb')tx=TE?teP(t,{bn,r},sd):bn+' to '+sn+': '+nr(r)+(t==='bye'?' (bye)':' (leg bye)');
-      else{tx=TE?teP(r===4?'four':r===6?'six':r===0?'dot':r===1?'r1':r===2?'r2':r===3?'r3':'rn',{bn,sn,r},sd):bn+' to '+sn+': '+(r===4?'FOUR!':r===6?'SIX!':r===0?'no run':nr(r));if(r===4)k='b4';if(r===6)k='b6'}
-      if(gotW){tx=TE?teP(ball.w==='ro'?'ro':'out',{bn,o:oName,r},sd):(ball.w==='ro'?'RUN OUT! '+oName+' is run out'+(r?' after '+nr(r):''):'WICKET! '+oName+' is out, bowler '+bn);k='w'}
+      else{tx=TE?teP(r===4?(ds0>=2?'fourD':'four'):r===6?(ds0>=2?'sixD':'six'):r===0?(st.ds>=3?'dotP':'dot'):r===1?'r1':r===2?'r2':r===3?'r3':'rn',{bn,sn,r,sr:sb.r,sbb:sb.b,ds:st.ds},sd):bn+' to '+sn+': '+(r===4?'FOUR!':r===6?'SIX!':r===0?'no run':nr(r));if(r===4)k='b4';if(r===6)k='b6'}
+      if(gotW){tx=TE?teP(ball.w==='ro'?'ro':'out',{bn,o:oName,r,or:(st.bat[oName]||{}).r||0,ob:(st.bat[oName]||{}).b||0,w:bw.w,runs:st.runs,wk:st.wk},sd):(ball.w==='ro'?'RUN OUT! '+oName+' is run out'+(r?' after '+nr(r):''):'WICKET! '+oName+' is out, bowler '+bn);k='w'}
       else if(ball.w&&fh)tx+=TE?teP('fhNo',{},0):' - free hit, not out!';
       st.log.push({o:bl,t:tx,k});
       if(legal){
@@ -535,11 +538,11 @@ function replay(inn,batPl,bowPl,overs,target,maxWk){
           if(st.hw.c===3)st.log.push({o:bl,t:TE?teP('hat',{bn},0):'HAT-TRICK! '+bn+' takes three wickets in three balls',k:'w',ev:'hat',w:bn});
         }else st.hw.c=0;
       }
-      if(offBat>0){const p0=sb.r-offBat;for(const q of [50,100,150,200])if(p0<q&&sb.r>=q)st.log.push({o:bl,t:TE?teP(q===50?'fifty':q===100?'ton':'big',{sn,q},0):(q===50?'FIFTY':q+' up!')+' for '+sn+'!',k:'ms',ev:q===50?'fifty':'century',w:sn})}
+      if(offBat>0){const p0=sb.r-offBat;for(const q of [50,100,150,200])if(p0<q&&sb.r>=q)st.log.push({o:bl,t:TE?teP(q===50?'fifty':q===100?'ton':'big',{sn,q},sd):(q===50?'FIFTY':q+' up!')+' for '+sn+'!',k:'ms',ev:q===50?'fifty':'century',w:sn})}
       if(pm)st.log.push({o:bl,t:TE?teP('pship',{x:cp.x,y:cp.y,q:pm},0):'PARTNERSHIP! '+cp.x+' & '+cp.y+' bring up '+pm,k:'ms'});
       if(offBat>0){const p0=sb.r-offBat;for(const q of [45,90])if(p0<q&&sb.r>=q&&sb.r<q+5)st.log.push({o:bl,t:TE?teP('near',{sn,q,r:sb.r},0):sn+' is closing in on '+(q===45?'a fifty':'a hundred')+' - '+sb.r,k:'ms'})}
-      if(st.allOut)st.log.push({o:bl,t:TE?teP('allout',{runs:st.runs},0):'ALL OUT for '+st.runs,k:'w'});
-      if(legal&&st.legal%6===0){st.log.push({o:'',t:TE?teP('eov',{n:st.legal/6,orr:st.orr,runs:st.runs,wk:st.wk},0):'End of over '+(st.legal/6)+': '+nr(st.orr)+'. Score '+st.runs+'/'+st.wk,k:'ov'});st.orr=0;if(overs>1&&st.legal===overs*6-6&&!st.done&&!(target!=null&&target-st.runs<=0))st.log.push({o:'',t:target!=null?(TE?teP('lastC',{need:target-st.runs},0):'LAST OVER! '+(target-st.runs)+' needed from 6 balls'):(TE?teP('lastF',{runs:st.runs,wk:st.wk},0):'Last over begins. Score '+st.runs+'/'+st.wk),k:'ms'})}
+      if(st.allOut)st.log.push({o:bl,t:TE?teP('allout',{runs:st.runs},sd):'ALL OUT for '+st.runs,k:'w'});
+      if(legal&&st.legal%6===0){st.log.push({o:'',t:TE?teP('eov',{n:st.legal/6,orr:st.orr,runs:st.runs,wk:st.wk,bn,maid:st.orr===0,need:target!=null?target-st.runs:null,left:overs*6-st.legal,rrr:overs*6-st.legal>0?((target-st.runs)*6/(overs*6-st.legal)).toFixed(2):'',crr:st.legal?(st.runs*6/st.legal).toFixed(2):''},0):'End of over '+(st.legal/6)+': '+nr(st.orr)+'. Score '+st.runs+'/'+st.wk,k:'ov'});st.orr=0;if(overs>1&&st.legal===overs*6-6&&!st.done&&!(target!=null&&target-st.runs<=0))st.log.push({o:'',t:target!=null?(TE?teP('lastC',{need:target-st.runs},0):'LAST OVER! '+(target-st.runs)+' needed from 6 balls'):(TE?teP('lastF',{runs:st.runs,wk:st.wk},0):'Last over begins. Score '+st.runs+'/'+st.wk),k:'ms'})}
     }
     if(!st.allOut){
       if(legal&&st.legal%6===0){swap();st.ob=0}else st.ob++;
@@ -1675,7 +1678,7 @@ function standings(){
   const rows={};
   S.teams.forEach(t=>rows[t.id]={id:t.id,n:t.name,p:0,w:0,l:0,t:0,pts:t.adj||0,nr:0,rf:0,bf:0,ra:0,ba:0});
   S.matches.filter(m=>(m.stage||'league')==='league').forEach(m=>{
-    const mi=matchInfo(m);
+    const mi=matchInfo(m);if(!mi.done)return;
     [0,1].forEach(i=>{
       const g=mi.R[i],s=g.st;
       if(!s.runs&&!s.legal)return;
@@ -2083,7 +2086,7 @@ async function vpoll(){
           if((d.plv||0)!==VPLVT){VPLVT=d.plv||0}
           applyPh(d.teams);
           const prevSnap=VPR.s;SCUR=d.cur;
-          S={teams:d.teams,matches:d.matches,tab:k.tab,cur:(vsel&&d.matches.some(m=>m.id===k.cur))?k.cur:d.cur,sm:k.sm||d.sm,pot:d.pot,sched:d.sched,tn:d.tn||'',hideFx:!!d.hfx,prof:k.prof,showAll:k.showAll,tm:k.tm,allB:k.allB,einn:k.einn,undo:[],redo:[],pend:null};
+          S={teams:d.teams,matches:d.matches,tab:k.tab,cur:(vsel&&d.matches.some(m=>m.id===k.cur))?k.cur:d.cur,sm:k.sm||d.sm,pot:d.pot,sched:d.sched,prizes:d.pz||[],tn:d.tn||'',hideFx:!!d.hfx,prof:k.prof,showAll:k.showAll,tm:k.tm,allB:k.allB,einn:k.einn,undo:[],redo:[],pend:null};
           mig();if(!vsel){const lm=liveMatch();if(lm)S.cur=lm.id}
           try{fxDetect(prevSnap)}catch(e){}
           render();try{VPR.s=fxSnap()}catch(e){}
