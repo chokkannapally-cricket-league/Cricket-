@@ -195,6 +195,26 @@ button.xw{background:#d68910}button.xn{background:#ba4a00}button.xb{background:#
 .pcard{position:relative;border-radius:16px;padding:14px;margin:8px 0;color:#fff;text-align:center}.pcard .pcl{width:92px;height:92px;object-fit:contain;border-radius:14px;background:rgba(0,0,0,.4)}
 .pcard .pcn{font-size:1.5rem;font-weight:900;margin-top:6px}.pcard .pct{color:var(--t2);font-weight:700}.pcard .pcg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
 .pcard .pcg div{background:rgba(0,0,0,.4);border-radius:10px;padding:6px}.pcard .pcg b{display:block;font-size:1.3rem;color:var(--t2)}.pcard .pcg small{opacity:.8}
+
+html.light{filter:invert(1) hue-rotate(180deg);background:#fff}
+html.light img,html.light .lg,html.light canvas,html.light video{filter:invert(1) hue-rotate(180deg)}
+html.light .thm,html.light .cel,html.light .spsc,html.light .pcard,html.light .tend,html.light #fx,html.light .fxi,html.light .spb,html.light .tiecard{filter:invert(1) hue-rotate(180deg)}
+html.light .thm img,html.light .cel img,html.light .spsc img,html.light .pcard img,html.light .tend img,html.light .spb img,html.light .thm .lg,html.light .pcard .lg,html.light .tiecard img{filter:none}
+.spb{position:relative;overflow:hidden;border-radius:16px;padding:12px 10px 8px;margin:10px 0;background:linear-gradient(135deg,#1a1033,#2b1b55 45%,#0e2a4a);border:1px solid #d4af37;box-shadow:0 0 24px -6px #d4af37}
+.spb::before{content:'';position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,224,130,.18) 50%,transparent 65%);animation:thsw 3.4s linear infinite;pointer-events:none}
+.spb .spk{text-align:center;letter-spacing:4px;font-size:.62rem;color:#e8c766;font-weight:800}.spb .spw{position:relative;height:70px}
+.spb .spz{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:clamp(1.2rem,6.4vw,1.9rem);font-weight:900;line-height:1.1;padding:0 8px;background:linear-gradient(90deg,var(--g1),var(--g2),var(--g1));background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;opacity:0}
+@keyframes spsh{to{background-position:200% 0}}
+.spsc .sl-sp{font-size:3rem;font-weight:900;margin:16px 0;background:linear-gradient(90deg,#fff6cf,#d4a017,#fff6cf);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:spsh 3s linear infinite;filter:drop-shadow(0 4px 14px #000)}
+body.vw{background:radial-gradient(ellipse at 15% -10%,rgba(27,58,138,.45),transparent 50%),radial-gradient(ellipse at 95% 0,rgba(225,29,29,.22),transparent 45%),#07111f}
+.vw h1{text-align:center;letter-spacing:1px;text-shadow:0 0 18px #3b82f6}
+.vw .card{background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.1);box-shadow:0 10px 26px -14px #000}
+.vw .score{font-size:2.9rem;text-shadow:0 0 18px currentColor;animation:scpop .5s}
+@keyframes scpop{0%{transform:scale(1.14)}100%{transform:none}}
+.vw .tabs{position:sticky;top:0;z-index:5;background:rgba(7,17,31,.92);backdrop-filter:blur(8px);padding:6px 0;overflow-x:auto;flex-wrap:nowrap}.vw .tabs button{border-radius:20px;white-space:nowrap}
+.vstrip{overflow:hidden;margin:6px 0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.vtrack{display:flex;gap:18px;width:max-content;animation:vsc 24s linear infinite}.vtrack img{height:46px;width:46px;object-fit:contain;border-radius:10px;background:rgba(255,255,255,.06);padding:3px}
+@keyframes vsc{to{transform:translateX(-50%)}}
 </style>
 </head>
 <body>
@@ -224,7 +244,7 @@ const parsePl=txt=>txt.split(/\n|,/).map(s=>s.trim()).filter(Boolean);
 const curMatch=()=>S.matches.find(m=>m.id===S.cur);
 const STG={league:'League',sf1:'Semi Final 1',sf2:'Semi Final 2',final:'Final'};
 const PAL=['#e74c3c','#3498db','#2ecc71','#f39c12','#9b59b6','#f1c40f','#e84393','#1abc9c','#a0522d','#ecf0f1'];
-const mig=()=>S.teams.forEach((t,i)=>{if(!t.color)t.color=PAL[i%PAL.length]});mig();
+const mig=()=>{S.teams.forEach((t,i)=>{if(!t.color)t.color=PAL[i%PAL.length]});if(!S.spn)S.spn=(S.spons||[]).filter(x=>x.n).map(x=>({id:x.id,n:x.n}));S.spons=[]};mig();
 const tc=id=>(teamById(id)||{}).color||'#888';
 const dot=id=>{const t=teamById(id);return t&&(t.logo||thOf(id))?`<span class="lg lg-${id}" style="border-color:${tc(id)}"></span>`:`<span style="color:${tc(id)}">&#9679;</span> `};
 const PHI={};
@@ -401,11 +421,11 @@ function matchSum(m,lang){
 const sumBox=m=>{let L;try{L=matchSum(m,CML)}catch(e){return ''}return `<div class="msum"><b>${CML==='te'?'మ్యాచ్ సారాంశం':'Match Summary'}</b>${L.slice(1).map(x=>'<div>'+esc(x)+'</div>').join('')}${VIEW?'':`<div class="row"><button class="green" data-act="sumShare" data-id="${m.id}">Share on WhatsApp</button></div>`}</div>`};
 function sumShare(m){const text=matchSum(m,CML).join('\n');if(navigator.share)navigator.share({text}).catch(()=>{});else window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank')}
 function spScreen(){
-  const sp=(VIEW?VSP:(S.spons||[])).slice(0,12),pz=S.prizes||[],ch=champOf(),SL=[];
+  const sp=(S.spn||[]).slice(0,12),pz=S.prizes||[],ch=champOf(),SL=[];
   if(ch){const L=logoOf(ch);SL.push(`<div class="sl-k">CHAMPIONS</div>${L?`<img src="${L}">`:''}<div class="sl-t">${esc(nm(ch))}</div>`)}
   if(pz.length)SL.push(`<div class="sl-k">${esc(S.tn||'TOURNAMENT')}</div><div class="sl-t">PRIZES</div>`);
   pz.forEach(x=>SL.push(`<div class="sl-k">PRIZE</div><div class="sl-t">${esc(x.t)}</div><div class="sl-a">${esc(x.a)}</div>`));
-  sp.forEach(x=>SL.push(`<div class="sl-k">OUR SPONSORS</div><img src="${x.i}"><div class="sl-t">${esc(x.n||'')}</div>`));
+  sp.forEach(x=>SL.push(`<div class="sl-k">OUR PROUD SPONSORS</div><div class="sl-sp">${esc(x.n||'')}</div>`));
   if(!SL.length)return say('Add prizes or sponsors first');
   const el=document.createElement('div');el.className='spsc';let i=0,iv=0;
   const show=()=>{el.innerHTML=`<div class="x">&#10005;</div><div class="sl" key="${i}">${SL[i]}</div><div class="dots">${SL.map((_,j)=>`<i class="${j===i?'on':''}"></i>`).join('')}</div>`};
@@ -435,6 +455,21 @@ function pcImage(){
 function prizeCard(){
   const pz=S.prizes||[];
   return `<div class="card"><h2>Prizes &amp; Sponsors Screen</h2>${pz.length?`<table class="pt2 chn">${pz.map(x=>`<tr><td><b>${esc(x.t)}</b></td><td>${esc(x.a)}</td></tr>`).join('')}</table>`:'<small>No prizes added yet.</small>'}${VIEW?'':`<textarea id="prTx" rows="5" style="width:100%;box-sizing:border-box" placeholder="One per line: Title | Amount&#10;Champions | Rs 10,000 + Trophy&#10;Runner-up | Rs 5,000">${esc(pz.map(x=>x.t+' | '+x.a).join('\n'))}</textarea><div class="row"><button class="green" data-act="prSave">Save prizes</button></div><small>Sponsor logos are added in the Match tab under Sponsors.</small>`}<div class="row"><button class="green" data-act="spScreen">&#127942; Show prize &amp; sponsor screen</button></div></div>`;
+}
+
+/* ---------- Theme, sponsor names, viewer strip ---------- */
+let THM=localStorage.getItem('th-mode')||'dark';
+document.documentElement.classList.toggle('light',THM==='light');
+if(VIEW)document.body.classList.add('vw');
+const canUndo=()=>{const m=curMatch();return !!m&&!matchInfo(m).done&&S.undo.some(x=>x.m===m.id)};
+const canRedo=()=>{const m=curMatch();return !!m&&S.redo.some(x=>x.m===m.id)};
+function vStrip(){const L=S.teams.map(t=>logoOf(t.id)).filter(Boolean);if(L.length<2)return '';const it=L.map(u=>`<img src="${u}">`).join('');return `<div class="vstrip"><div class="vtrack">${it}${it}</div></div>`}
+function sponBanner(){
+  const L=(S.spn||[]).map(x=>x.n).filter(Boolean).slice(0,12),N=L.length;if(!N)return '';
+  const T=3.6,cyc=N*T,sl=100/N,e=Math.min(5,sl/3),pal=[['#fff6cf','#d4a017'],['#e8f1ff','#7fb0ff'],['#ffe3ec','#e58aa5'],['#dcffe9','#3fd08a'],['#fff0d9','#ff9f43']];
+  const kf=(n,from)=>`@keyframes ${n}{0%{opacity:0;transform:${from}}${e.toFixed(2)}%{opacity:1;transform:none}${(sl-e).toFixed(2)}%{opacity:1;transform:none}${sl.toFixed(2)}%{opacity:0;transform:scale(1.08)}100%{opacity:0}}`;
+  const it=L.map((n,i)=>{const p=pal[i%pal.length];return `<div class="spz" style="--g1:${p[0]};--g2:${p[1]};animation:${i%2?'spnB':'spnA'} ${cyc}s ${i*T}s infinite both,spsh 3s linear infinite">${esc(n)}</div>`}).join('');
+  return `<style>${kf('spnA','translateX(-46px) scale(.9)')}${kf('spnB','translateY(26px) scale(.8)')}</style><div class="spb"><div class="spk">&#9733; OUR PROUD SPONSORS &#9733;</div><div class="spw">${it}</div></div>`;
 }
 
 const nrrF=(rf,bf,ra,ba)=>(bf&&ba)?rf/(bf/6)-ra/(ba/6):0;
@@ -609,8 +644,8 @@ function addEvent(ev){
   S.undo.push({m:m.id,i:mi.cur});S.redo=[];S.pend=null;
   commit();
 }
-function undo(){S.edit=null;const a=S.undo.pop();if(!a)return;const m=S.matches.find(x=>x.id===a.m);const ball=m.inn[a.i].balls.pop();S.redo.push({m:a.m,i:a.i,ball});commit()}
-function redo(){S.edit=null;const a=S.redo.pop();if(!a)return;const m=S.matches.find(x=>x.id===a.m);m.inn[a.i].balls.push(a.ball);S.undo.push({m:a.m,i:a.i});commit()}
+function undo(){S.edit=null;const m=curMatch();if(!m)return;if(matchInfo(m).done)return say('Match is finished - undo is locked');let k=-1;for(let i=S.undo.length-1;i>=0;i--)if(S.undo[i].m===m.id){k=i;break}if(k<0)return;const a=S.undo.splice(k,1)[0];const ball=m.inn[a.i].balls.pop();S.redo.push({m:a.m,i:a.i,ball});commit()}
+function redo(){S.edit=null;const m=curMatch();if(!m)return;let k=-1;for(let i=S.redo.length-1;i>=0;i--)if(S.redo[i].m===m.id){k=i;break}if(k<0)return;const a=S.redo.splice(k,1)[0];m.inn[a.i].balls.push(a.ball);S.undo.push({m:a.m,i:a.i});commit()}
 function mk(a,b,first,overs,stage,maxOv,extra){
   if(!a||!b||a===b)return say('Select two different teams');
   if(!first)return say('Select who bats first');
@@ -828,7 +863,7 @@ const phImg=(t,n)=>{const s0=phSrc(t,n);return s0?PHC[s0]||null:null};
 async function preloadAwardPh(){const a=awardsData(),L=[];[a.o&&[a.o.tid,a.o.n],a.pu&&[a.pu.tid,a.pu.n],a.pot&&[a.pot.t,a.pot.n]].forEach(x=>{if(x){const s0=phSrc(x[0],x[1]);if(s0)L.push(s0)}});if(a.ch&&(teamById(a.ch)||{}).photo)L.push(teamById(a.ch).photo);await Promise.all(L.map(async s0=>{if(PHC[s0]===undefined)PHC[s0]=await loadImg(s0)}))}
 async function posterBlob(m){
   const mi=matchInfo(m),k=cvKit(true),W=k.W,M=k.M,gw=W-2*M,cx=k.cx;
-  const sp=(VIEW?VSP:(S.spons||[])).slice(0,12);
+  const sp=[];
   const lg={};await Promise.all([m.a,m.b].map(async id=>{lg[id]=await loadImg((teamById(id)||{}).logo)}));
   const spI=await Promise.all(sp.map(x=>loadImg(x.i)));
   const momI=m.mom?await loadImg(phSrc(m.momT,m.mom)):null;
@@ -1170,8 +1205,8 @@ function installCard(){
 }
 
 /* ---------- Sponsors strip ---------- */
-const sponsHtml=()=>{const L=VIEW?VSP:(S.spons||[]);if(!L.length)return '';return '<div class="card"><h2>Our sponsors</h2><div class="sprow">'+L.map(x=>`<div class="spi"><img src="${x.i}" alt="${esc(x.n||'')}">${x.n?`<div class="spn">${esc(x.n)}</div>`:''}</div>`).join('')+'</div></div>'};
-const sponCard=()=>`<div class="card"><h2>Sponsors (scoreboard)</h2><small>Add up to 12 sponsor logos. They show under the scoreboard, for viewers too.</small>${(S.spons||[]).map(x=>`<div class="row" style="justify-content:space-between;margin-top:6px"><span><img src="${x.i}" style="height:34px;max-width:110px;object-fit:contain;background:#fff;border-radius:6px;padding:3px;vertical-align:middle"> ${esc(x.n||'')}</span><button class="gray" data-act="spDel" data-id="${x.id}">Remove</button></div>`).join('')}<div class="row"><input id="spName" placeholder="Sponsor name (optional)" style="flex:1;min-width:150px"><button class="gray" data-act="spPick">Add logo</button></div><input type="file" id="spFile" accept="image/*" style="display:none"></div>`;
+const sponsHtml=()=>S.spShow?sponBanner():'';
+const sponCard=()=>`<div class="card"><h2>Sponsors</h2><small>Names only, one per line (up to 12). Press Show to display them with animation on the live screen, for viewers too.</small><textarea id="spTx" rows="4" style="width:100%;box-sizing:border-box" placeholder="Sponsor name per line">${esc((S.spn||[]).map(x=>x.n).join('\n'))}</textarea><div class="row"><button class="green" data-act="spSave">Save names</button><button class="${S.spShow?'green':'gray'}" data-act="spToggle">${S.spShow?'Showing to viewers - tap to hide':'Show to viewers'}</button></div></div>`;
 
 /* ---------- End tournament / start a new one ---------- */
 function champOf(){const f=S.matches.find(m=>m.stage==='final');if(!f)return null;const mi=matchInfo(f);return mi.done&&mi.winner?mi.winner:null}
@@ -1225,7 +1260,7 @@ function render(){
   const tabs={match:'Match',teams:'Teams',fix:'Fixtures',points:'Points Table',play:'Playoffs',ms:'Match Stats',stats:'Player Stats',aw:'Awards',data:'Backup',live:'Live'};
   if(VIEW)for(const k of ['data','live'])delete tabs[k];
   if(S.hideFx){delete tabs.fix;if(S.tab==='fix')S.tab='match'}
-  $('app').innerHTML='<h1>Village Cricket Score'+(VIEW?' <small class="msg">Live view</small>':LIVE.on?' <small class="msg">&#9679; LIVE</small>':'')+'</h1>'+(S.tn?'<div class="msg" style="font-size:.95rem">'+esc(S.tn)+'</div>':'')+tHeader()+tEnd()+(VIEW?'<div><span id="vlv" class="vb off">Checking...</span> <small id="vst">'+esc(VST)+'</small></div>':'')+'<div class="row tabs">'+Object.keys(tabs).map(t=>`<button class="${S.tab===t?'on':''}" style="--tc:${TABC[t]||'#1f6fb2'}" data-tab="${t}">${tabs[t]}</button>`).join('')+'</div><div id="view"></div>';
+  $('app').innerHTML='<h1><button class="gray" data-act="thm" style="float:right;font-size:1rem;padding:2px 10px">'+(THM==='light'?'&#127769;':'&#9728;&#65039;')+'</button>Village Cricket Score'+(VIEW?' <small class="msg">Live view</small>':LIVE.on?' <small class="msg">&#9679; LIVE</small>':'')+'</h1>'+(S.tn?'<div class="msg" style="font-size:.95rem">'+esc(S.tn)+'</div>':'')+tHeader()+tEnd()+(VIEW?vStrip():'')+(VIEW?'<div><span id="vlv" class="vb off">Checking...</span> <small id="vst">'+esc(VST)+'</small></div>':'')+'<div class="row tabs">'+Object.keys(tabs).map(t=>`<button class="${S.tab===t?'on':''}" style="--tc:${TABC[t]||'#1f6fb2'}" data-tab="${t}">${tabs[t]}</button>`).join('')+'</div><div id="view"></div>';
   if(VIEW)vBadge();
   ({match:viewMatch,teams:VIEW?viewTeamsV:viewTeams,fix:viewFix,points:viewPoints,play:viewPlay,ms:viewMS,stats:viewStats,aw:viewAwards,data:viewData,live:viewLive})[S.tab]($('view'));
   if(VIEW)setTimeout(vPhotos,0);
@@ -1599,7 +1634,7 @@ function viewMatch(v){
           <button class="xw" data-kind="ext" data-t="wd">Wide</button><button class="xn" data-kind="ext" data-t="nb">No Ball</button>
           <button class="xb" data-kind="ext" data-t="bye">Bye</button><button class="xl" data-kind="ext" data-t="lb">Leg Bye</button></div>
         <div class="row"><button class="red" data-kind="wkt" data-w="out" ${st.fh?'disabled':''}>Wicket (Out)</button><button class="ro" data-kind="wkt" data-w="ro">Run Out</button><button class="rt" data-kind="wkt" data-w="ret">Retire Batter</button></div>
-        <div class="row"><button class="un" data-act="undo" ${S.undo.length?'':'disabled'}>Undo</button><button class="rd" data-act="redo" ${S.redo.length?'':'disabled'}>Redo</button></div></div>`;
+        <div class="row"><button class="un" data-act="undo" ${canUndo()?'':'disabled'}>Undo</button><button class="rd" data-act="redo" ${canRedo()?'':'disabled'}>Redo</button></div></div>`;
     }
     {const ch=chartHtml(m);if(ch)h+=`<div class="card"><h2>Score graph</h2>${ch}</div>`}
     if(!VIEW){h+=pollCard(m,mi);h+=sponsHtml()}
@@ -1926,7 +1961,7 @@ async function upAssets(){
   const logos={};S.teams.forEach(t=>{if(t.logo)logos[t.id]=t.logo});
   const phs={},tps={};S.teams.forEach(t=>{if(t.photo)tps[t.id]=t.photo;const ks=Object.keys(t.photos||{});if(ks.length){phs[t.id]={};ks.forEach(n=>{phs[t.id][pk(n)]=t.photos[n]})}});
   try{
-    const r=await fetch(LIVE.url+'/live/'+encodeURIComponent(LIVE.code)+'.json',{method:'PATCH',body:JSON.stringify({key:LIVE.pw,assets:{logos:Object.keys(logos).length?logos:null,photos:Object.keys(phs).length?phs:null,tphotos:Object.keys(tps).length?tps:null,bg:S.bg||null,icon:S.icon||null,spons:(()=>{const o={};(S.spons||[]).forEach((x,i)=>{o[x.id]={n:x.n||'',i:x.i,o:i}});return Object.keys(o).length?o:null})()}})});
+    const r=await fetch(LIVE.url+'/live/'+encodeURIComponent(LIVE.code)+'.json',{method:'PATCH',body:JSON.stringify({key:LIVE.pw,assets:{logos:Object.keys(logos).length?logos:null,photos:Object.keys(phs).length?phs:null,tphotos:Object.keys(tps).length?tps:null,bg:S.bg||null,icon:S.icon||null,spons:null}})});
     if(gen!==TGEN)return;
     if(!r.ok)say('Could not upload the images. Check the database rules in the Live tab.');
   }catch(e){}
@@ -2001,7 +2036,7 @@ async function doPush(){
   const gen=TGEN;
   setLS('Syncing...');
   try{
-    const core={teams:S.teams.map(({logo,photos,photo,...t})=>t),matches:S.matches,cur:S.cur,sm:S.sm,pot:S.pot,sched:S.sched,pz:S.prizes||[],tn:S.tn||'',hfx:S.hideFx?1:0,eh:S.editH||''};
+    const core={teams:S.teams.map(({logo,photos,photo,...t})=>t),matches:S.matches,cur:S.cur,sm:S.sm,pot:S.pot,sched:S.sched,pz:S.prizes||[],sn:S.spn||[],ss:S.spShow?1:0,tn:S.tn||'',hfx:S.hideFx?1:0,eh:S.editH||''};
     let pub=null,part=null,bj='';const ts=Date.now();
     if(typeof CompressionStream!=='undefined'){try{
       const lm0=S.matches.find(x=>x.id===S.cur);let lid=null;try{if(lm0&&!noPlay(lm0)&&!matchInfo(lm0).done)lid=lm0.id}catch(e){}
@@ -2086,7 +2121,7 @@ async function vpoll(){
           if((d.plv||0)!==VPLVT){VPLVT=d.plv||0}
           applyPh(d.teams);
           const prevSnap=VPR.s;SCUR=d.cur;
-          S={teams:d.teams,matches:d.matches,tab:k.tab,cur:(vsel&&d.matches.some(m=>m.id===k.cur))?k.cur:d.cur,sm:k.sm||d.sm,pot:d.pot,sched:d.sched,prizes:d.pz||[],tn:d.tn||'',hideFx:!!d.hfx,prof:k.prof,showAll:k.showAll,tm:k.tm,allB:k.allB,einn:k.einn,undo:[],redo:[],pend:null};
+          S={teams:d.teams,matches:d.matches,tab:k.tab,cur:(vsel&&d.matches.some(m=>m.id===k.cur))?k.cur:d.cur,sm:k.sm||d.sm,pot:d.pot,sched:d.sched,prizes:d.pz||[],spn:d.sn||[],spShow:!!d.ss,tn:d.tn||'',hideFx:!!d.hfx,prof:k.prof,showAll:k.showAll,tm:k.tm,allB:k.allB,einn:k.einn,undo:[],redo:[],pend:null};
           mig();if(!vsel){const lm=liveMatch();if(lm)S.cur=lm.id}
           try{fxDetect(prevSnap)}catch(e){}
           render();try{VPR.s=fxSnap()}catch(e){}
@@ -2326,7 +2361,7 @@ async function trLoad(){
     let a={};try{const ar=await fetch(LIVE.url+'/live/'+enc(LIVE.code)+'/assets.json');a=(await ar.json())||{}}catch(e){}
     const lg=a.logos||{};d.teams.forEach(t=>{if(lg[t.id])t.logo=lg[t.id]});
     {const o1=VPH,o2=VTP;VPH=a.photos||{};VTP=a.tphotos||{};applyPh(d.teams);VPH=o1;VTP=o2}
-    S={teams:d.teams,matches:d.matches,tab:'match',cur:d.cur||null,sm:d.sm||null,pot:d.pot,sched:d.sched,prizes:d.pz||[],tn:d.tn||'',lv:d.lv||0,plv:d.plv||0,icon:a.icon||undefined,hideFx:!!d.hfx,editH:d.eh||undefined,bg:a.bg||'',spons:a.spons?Object.values(a.spons).sort((x,y)=>(x.o||0)-(y.o||0)).map(x=>({id:uid(),n:x.n||'',i:x.i})):[],undo:[],redo:[],pend:null};
+    S={teams:d.teams,matches:d.matches,tab:'match',cur:d.cur||null,sm:d.sm||null,pot:d.pot,sched:d.sched,prizes:d.pz||[],spn:d.sn||[],spShow:!!d.ss,tn:d.tn||'',lv:d.lv||0,plv:d.plv||0,icon:a.icon||undefined,hideFx:!!d.hfx,editH:d.eh||undefined,bg:a.bg||'',spons:a.spons?Object.values(a.spons).sort((x,y)=>(x.o||0)-(y.o||0)).map(x=>({id:uid(),n:x.n||'',i:x.i})):[],undo:[],redo:[],pend:null};
     mig();TRANSFER=false;TRP='pin';
     try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
     LIVE.st='Taking over...';saveLive();commit();say('You are now the scorer');
@@ -2358,7 +2393,7 @@ async function bkNow(auto,force){
           BKINFO=c;S.ask='bkOver';setBS('');return render();
         }}
     }
-    const r2=await fetch(u+'.json',{method:'PUT',body:JSON.stringify({ts:Date.now(),nm:S.matches.length,nt:S.teams.length,teams:S.teams,matches:S.matches,cur:S.cur,sm:S.sm,pot:S.pot,sched:S.sched,bg:S.bg||null,tn:S.tn||'',arch:S.arch||[],spons:S.spons||[],lv:S.lv||0})});
+    const r2=await fetch(u+'.json',{method:'PUT',body:JSON.stringify({ts:Date.now(),nm:S.matches.length,nt:S.teams.length,teams:S.teams,matches:S.matches,cur:S.cur,sm:S.sm,pot:S.pot,sched:S.sched,pz:S.prizes||[],sn:S.spn||[],ss:S.spShow?1:0,bg:S.bg||null,tn:S.tn||'',arch:S.arch||[],spons:S.spons||[],lv:S.lv||0})});
     if(r2.ok)setBS('Backed up at '+new Date().toLocaleTimeString()+' ('+S.matches.length+' matches)');
     else if(r2.status===401||r2.status===403)setBS('Rejected. Paste the new rules from the Live tab into Firebase Rules and press Publish.');
     else setBS('Server error '+r2.status);
@@ -2425,7 +2460,7 @@ document.body.addEventListener('click',e=>{
   if(navigator.vibrate)navigator.vibrate(d.w?120:40);
   if(LOCK&&d.act!=='unlock')return;
   if(TRANSFER&&!['trGo','trRetry','unlock'].includes(d.act))return;
-  if(VIEW&&!(d.tab||d.act==='showMore'||d.pick||d.sm||d.act==='pdf'||d.act==='pdfShare'||d.act==='img'||d.act==='imgShare'||d.act==='poster'||d.act==='posterShare'||d.act==='cel'||d.act==='cmLang'||d.act==='spScreen'||d.act==='sumShare'||d.act==='pcImg'||d.act==='vote'||d.act==='fxToggle'||d.act==='goLive'||d.act==='tmSel'||d.act==='allB'||d.einn!==undefined||d.act==='exp'||d.act==='waCopy'||d.act==='installApp'||d.prof!==undefined))return;
+  if(VIEW&&!(d.tab||d.act==='showMore'||d.pick||d.sm||d.act==='pdf'||d.act==='pdfShare'||d.act==='img'||d.act==='imgShare'||d.act==='poster'||d.act==='posterShare'||d.act==='cel'||d.act==='cmLang'||d.act==='thm'||d.act==='spScreen'||d.act==='sumShare'||d.act==='pcImg'||d.act==='vote'||d.act==='fxToggle'||d.act==='goLive'||d.act==='tmSel'||d.act==='allB'||d.einn!==undefined||d.act==='exp'||d.act==='waCopy'||d.act==='installApp'||d.prof!==undefined))return;
   if(d.tab){S.tab=d.tab;S.pend=null;S.ask=null;S.prof=null;S.edit=null;S.einn=undefined;return commit()}
   if(d.pick){S.cur=d.pick;vsel=true;S.pend=null;S.ask=null;S.edit=null;S.einn=undefined;S.tab='match';return commit()}
   if(d.col){
@@ -2507,7 +2542,7 @@ document.body.addEventListener('click',e=>{
   if(d.act==='askNo'){S.ask=null;return commit()}
   if(d.act==='askYes'){
     const a=S.ask,m=curMatch();S.ask=null;
-    if(a==='restore'&&BKPEND){const d=norm(BKPEND);BKPEND=null;S.teams=d.teams;S.matches=d.matches;S.cur=d.cur||null;S.sm=d.sm||null;S.pot=d.pot||null;S.sched=d.sched||null;S.bg=d.bg||'';S.spons=d.spons||[];S.tn=d.tn||'';S.arch=(d.arch||[]).map(a=>norm(a));S.lv=(d.lv||0)+1;S.undo=[];S.redo=[];S.pend=null;mig();setBS('Restored from the cloud backup');say('Restored from the cloud backup');return commit()}
+    if(a==='restore'&&BKPEND){const d=norm(BKPEND);BKPEND=null;S.teams=d.teams;S.matches=d.matches;S.cur=d.cur||null;S.sm=d.sm||null;S.pot=d.pot||null;S.sched=d.sched||null;S.bg=d.bg||'';S.spons=[];S.prizes=d.pz||[];S.spn=d.sn||(d.spons||[]).filter(x=>x.n).map(x=>({id:x.id,n:x.n}));S.spShow=!!d.ss;S.tn=d.tn||'';S.arch=(d.arch||[]).map(a=>norm(a));S.lv=(d.lv||0)+1;S.undo=[];S.redo=[];S.pend=null;mig();setBS('Restored from the cloud backup');say('Restored from the cloud backup');return commit()}
     if(a==='bkOver'){bkNow(false,true);return render()}
     if(a==='delArch'){S.arch=(S.arch||[]).filter(x=>x.id!==S.askId);S.askId=null;return commit()}
     if(a==='reset'){S={teams:[],matches:[],tab:'match',cur:null,undo:[],redo:[],pend:null,sm:null};return commit()}
@@ -2597,6 +2632,9 @@ document.body.addEventListener('click',e=>{
     say(S.oMsg,n>0);return commit();
   }
   if(d.act==='schDel'){const it=S.sched&&S.sched.items[+d.i];if(it&&!it.mid){S.sched.items.splice(+d.i,1);if(!S.sched.items.length)S.sched=null;say('Removed from the schedule')}return commit()}
+  if(d.act==='thm'){THM=THM==='light'?'dark':'light';try{localStorage.setItem('th-mode',THM)}catch(e){}document.documentElement.classList.toggle('light',THM==='light');return render()}
+  if(d.act==='spSave'){S.spn=($('spTx').value||'').split('\n').map(x=>x.trim()).filter(Boolean).slice(0,12).map(n=>({id:uid(),n}));say('Sponsor names saved');return commit()}
+  if(d.act==='spToggle'){S.spShow=!S.spShow;return commit()}
   if(d.act==='spScreen')return spScreen();
   if(d.act==='sumShare'){const sm=S.matches.find(x=>x.id===d.id);if(sm)sumShare(sm);return}
   if(d.act==='pcImg')return pcImage();
