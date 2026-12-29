@@ -266,6 +266,26 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const teamById=id=>S.teams.find(t=>t.id===id);
 const nm=id=>(teamById(id)||{name:'?'}).name;
 const ov=b=>Math.floor(b/6)+'.'+(b%6);
+function renamePl(t,was){
+  const out=was.filter(n=>!t.players.includes(n)),inn=t.players.filter(n=>!was.includes(n)),map=new Map();
+  if(out.length!==inn.length)return;
+  out.forEach((o,i)=>{if(confirm('Is "'+o+'" the same player now named "'+inn[i]+'"?\nOK = yes, move scores to the new name\nCancel = a different player'))map.set(o,inn[i])});
+  if(!map.size)return;
+  const f=n=>map.has(n)?map.get(n):n;
+  t.cap=f(t.cap);
+  if(t.photos){const ph={};Object.keys(t.photos).forEach(k=>ph[f(k)]=t.photos[k]);t.photos=ph;S.plv=(S.plv||0)+1;upAssets().then(()=>commit(),()=>{})}
+  S.matches.forEach(m=>{
+    let cur;try{cur=m.inn[matchInfo(m).cur]}catch(e){}
+    if(m.momT===t.id)m.mom=f(m.mom);
+    m.inn.forEach(i=>{
+      if(i.bat===t.id){if(i.open)i.open=i.open.map(f)}
+      i.balls.forEach(b=>{if(i.bat===t.id){if(b.out)b.out=f(b.out);if(typeof b.nb==='string')b.nb=f(b.nb)}if(i.bow===t.id&&b.bowler)b.bowler=f(b.bowler)});
+    });
+    if(cur&&cur.bow===t.id&&m.bowler)m.bowler=f(m.bowler);
+  });
+  if(S.pot&&S.pot.t===t.id)S.pot.n=f(S.pot.n);
+  S.redo=[];OSEL={};
+}
 const parsePl=txt=>txt.split(/\n|,/).map(s=>s.trim()).filter(Boolean);
 const curMatch=()=>S.matches.find(m=>m.id===S.cur);
 const STG={league:'League',sf1:'Semi Final 1',sf2:'Semi Final 2',final:'Final'};
@@ -1484,7 +1504,7 @@ function liveBanner(lm){
 const TPH=(b,s)=>b?['%B is running in to bowl to %S...','Next ball loading: %B to %S','%S is taking guard, %B is at the top of his mark','Fielders are changing positions...','Waiting for the next ball...']:['Waiting for the next bowler...','Players are getting ready...'];
 const tickPhrase=(i,b,s)=>{const L=TPH(b,s);return L[i%L.length].replace('%B',b).replace('%S',s)};
 function tickHtml(m,mi,needOpen){
-  if(!FUN||!VIEW||mi.done||mi.needTie||needOpen||VSTOP||!(VHB>0&&Date.now()-VHB<180000))return '';
+  if(!VIEW||mi.done||mi.needTie||needOpen||VSTOP||!(VHB>0&&Date.now()-VHB<180000))return '';
   const st=mi.st;if(!isLiveM(m)||st.done||!st.striker)return '';
   const b=m.bowler||'',sn=st.striker;
   return `<div class="tick"><div class="trk"><i class="tb"></i><span class="tpt"></span></div><span id="tickTx" data-b="${esc(b)}" data-s="${esc(sn)}">${esc(tickPhrase(0,b,sn))}</span></div>`;
@@ -2019,11 +2039,11 @@ async function upAssets(){
 }
 let WN=null;
 const WID=(()=>{const n=()=>'w'+Math.random().toString(36).slice(2,10);try{let i=sessionStorage.getItem('wid');if(!i){i=n();sessionStorage.setItem('wid',i)}return i}catch(e){return n()}})();
-const wTxt=()=>WN===null?'':'&#128065; '+WN+' watching';
+const wTxt=()=>VIEW||WN===null?'':'&#128065; '+WN+' watching';
 async function watchTick(){
   const b=pollBase();if(!b||(VIEW&&document.hidden)){WN=null}else try{
     const r=await fetch(b+'/watch/'+(VIEW?WID:'_s')+'.json',{method:'PUT',body:'{".sv":"timestamp"}'});if(!r.ok)throw 0;
-    const now=await r.json(),d=await(await fetch(b+'/watch.json')).json()||{};
+    const now=await r.json();if(VIEW)return;const d=await(await fetch(b+'/watch.json')).json()||{};
     WN=Object.keys(d).filter(k=>k!=='_s'&&now-d[k]<70000).length;
     if(!VIEW)Object.keys(d).filter(k=>now-d[k]>600000).slice(0,20).forEach(k=>fetch(b+'/watch/'+k+'.json',{method:'DELETE'}).catch(()=>{}));
   }catch(e){WN=null}
@@ -2794,7 +2814,7 @@ document.body.addEventListener('click',e=>{
     S.teams.push({id:uid(),name,players:parsePl($('newPl').value),adj:0,color:PAL.find(c=>!S.teams.some(t=>t.color===c))||PAL[S.teams.length%PAL.length]});
     say('Team added: '+name);return commit();
   }
-  if(d.act==='saveTeam'){const t=teamById(d.id);delete TDR[d.id];t.name=$('n-'+d.id).value.trim()||t.name;t.players=parsePl($('p-'+d.id).value);if(t.cap&&!t.players.includes(t.cap))t.cap='';say('Saved: '+t.name+' ('+t.players.length+' players)');return commit()}
+  if(d.act==='saveTeam'){const t=teamById(d.id);delete TDR[d.id];t.name=$('n-'+d.id).value.trim()||t.name;const was=t.players;t.players=parsePl($('p-'+d.id).value);renamePl(t,was);if(t.cap&&!t.players.includes(t.cap))t.cap='';say('Saved: '+t.name+' ('+t.players.length+' players)');return commit()}
   if(d.act==='delTeam'){
     if(S.matches.some(m=>m.a===d.id||m.b===d.id))return say('This team has matches, so it cannot be deleted');
     S.teams=S.teams.filter(t=>t.id!==d.id);say('Team deleted');return commit();
