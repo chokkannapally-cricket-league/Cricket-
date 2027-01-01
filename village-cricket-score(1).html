@@ -1623,7 +1623,7 @@ async function pollVote(t){
   const P=VPOLL[m.id]=VPOLL[m.id]||{a:0,b:0,t:0},prev=myVote(m.id);if(prev===t)return;
   const body={};body[t]={'.sv':{increment:1}};if(prev&&prev!==t)body[prev]={'.sv':{increment:-1}};
   try{
-    const r=await fetch(pollBase()+'/polls/'+encodeURIComponent(m.id)+'/counts.json',{method:'PATCH',body:JSON.stringify(body)});
+    const r=await fetch(pollBase()+'/polls/'+encodeURIComponent(m.id)+'/counts.json?print=silent',{method:'PATCH',body:JSON.stringify(body)});
     if(r.ok){try{localStorage.setItem('cricket-vote-'+VCODE+'-'+m.id,t)}catch(e){}P.err='';await pollFetch(m,true);say('Vote saved',1)}
     else{P.err='Voting is not enabled yet. The scorer needs to publish the new database rules (Live tab).';pollPaint(m)}
   }catch(e){P.err='Could not vote. Check your internet.';pollPaint(m)}
@@ -2214,7 +2214,12 @@ async function upAssets(){
   const logos={};S.teams.forEach(t=>{if(t.logo)logos[t.id]=t.logo});
   const phs={},tps={};S.teams.forEach(t=>{if(t.photo)tps[t.id]=t.photo;const ks=Object.keys(t.photos||{});if(ks.length){phs[t.id]={};ks.forEach(n=>{phs[t.id][pk(n)]=t.photos[n]})}});
   try{
-    const r=await fetch(LIVE.url+'/live/'+encodeURIComponent(LIVE.code)+'.json',{method:'PATCH',body:JSON.stringify({key:LIVE.pw,assets:{logos:Object.keys(logos).length?logos:null,photos:Object.keys(phs).length?phs:null,tphotos:Object.keys(tps).length?tps:null,bg:S.bg||null,icon:S.icon||null,spons:null}})});
+    const body=JSON.stringify({key:LIVE.pw,assets:{logos:Object.keys(logos).length?logos:null,photos:Object.keys(phs).length?phs:null,tphotos:Object.keys(tps).length?tps:null,bg:S.bg||null,icon:S.icon||null,spons:null}});
+    let n=0;for(let x=0;x<body.length;x++)n=(n*31+body.charCodeAt(x))|0;
+    const sig=LIVE.url+'|'+LIVE.code+'|'+body.length+'|'+n;
+    try{if(localStorage.getItem('cricket-asig')===sig)return}catch(e){}
+    const r=await fetch(LIVE.url+'/live/'+encodeURIComponent(LIVE.code)+'.json?print=silent',{method:'PATCH',body});
+    if(r.ok){try{localStorage.setItem('cricket-asig',sig)}catch(e){}}
     if(gen!==TGEN)return;
     if(!r.ok)say('Could not upload the images. Check the database rules in the Live tab.');
   }catch(e){}
@@ -2239,7 +2244,7 @@ function vBadge(){
   e.innerHTML=chk?'Checking...':live?'<span class="livedot"></span> LIVE now':(VHB>0?'Not live &middot; last update '+new Date(VHB).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'Not live yet');
   e.className='vb '+(chk?'off':live?'on':'off');
 }
-function hbTick(){if(!LIVE.on||VIEW||TRANSFER||LIVE.moved)return;try{fetch(LIVE.url+'/live/'+encodeURIComponent(LIVE.code)+'/pub/hb.json',{method:'PUT',body:String(Date.now())}).catch(()=>{})}catch(e){}}
+function hbTick(){if(!LIVE.on||VIEW||TRANSFER||LIVE.moved)return;try{fetch(LIVE.url+'/live/'+encodeURIComponent(LIVE.code)+'/pub/hb.json?print=silent',{method:'PUT',body:String(Date.now())}).catch(()=>{})}catch(e){}}
 function fxPlay(list){list.forEach(([k,sub],i)=>setTimeout(()=>fxShow(k,sub),i*3100))}
 function fxShow(kind,sub){
   const el=document.getElementById('fx');if(!el)return;
@@ -2315,7 +2320,7 @@ async function doPush(){
     if(!pub&&!part)pub=Object.assign({},core,{lv:S.lv||0,plv:S.plv||0,ts});
     if(gen!==TGEN)return;
     const U0=LIVE.url+'/live/'+encodeURIComponent(LIVE.code);
-    const r=part?await fetch(U0+'/pub.json',{method:'PATCH',body:JSON.stringify(part)}):await fetch(U0+'.json',{method:'PATCH',body:JSON.stringify({key:LIVE.pw,...(LIVE.adm?{admin:LIVE.adm}:{}),pub})});
+    const r=part?await fetch(U0+'/pub.json?print=silent',{method:'PATCH',body:JSON.stringify(part)}):await fetch(U0+'.json?print=silent',{method:'PATCH',body:JSON.stringify({key:LIVE.pw,...(LIVE.adm?{admin:LIVE.adm}:{}),pub})});
     if(gen!==TGEN)return;
     LASTB=r.ok?(pub&&bj?bj:LASTB):null;
     if(r.ok)setLS('Live - synced at '+new Date().toLocaleTimeString());
@@ -2659,7 +2664,7 @@ async function bkNow(auto,force){
           BKINFO=c;S.ask='bkOver';setBS('');return render();
         }}
     }
-    const r2=await fetch(u+'.json',{method:'PUT',body:JSON.stringify({ts:Date.now(),nm:S.matches.length,nt:S.teams.length,teams:S.teams,matches:S.matches,cur:S.cur,sm:S.sm,pot:S.pot,sched:S.sched,pz:S.prizes||[],sn:S.spn||[],ss:S.spShow?1:0,bg:S.bg||null,tn:S.tn||'',arch:S.arch||[],spons:S.spons||[],lv:S.lv||0})});
+    const r2=await fetch(u+'.json?print=silent',{method:'PUT',body:JSON.stringify({ts:Date.now(),nm:S.matches.length,nt:S.teams.length,teams:S.teams,matches:S.matches,cur:S.cur,sm:S.sm,pot:S.pot,sched:S.sched,pz:S.prizes||[],sn:S.spn||[],ss:S.spShow?1:0,bg:S.bg||null,tn:S.tn||'',arch:S.arch||[],spons:S.spons||[],lv:S.lv||0})});
     if(r2.ok)setBS('Backed up at '+new Date().toLocaleTimeString()+' ('+S.matches.length+' matches)');
     else if(r2.status===401||r2.status===403)setBS('Rejected. Paste the new rules from the Live tab into Firebase Rules and press Publish.');
     else setBS('Server error '+r2.status);
@@ -2790,7 +2795,7 @@ document.body.addEventListener('click',e=>{
     const keepR=!!(LIVE.recv&&LIVE.code===code);
     LIVE={url,code,pw,base:(LIVE.base&&LIVE.code===code?LIVE.base:pw),adm:keepR?undefined:(LIVE.adm&&LIVE.code===code?LIVE.adm:rnd(16)),recv:keepR||undefined,on:true,st:'Starting...',bkd:LIVE.bkd||[]};saveLive();upAssets().then(()=>commit(),()=>commit());return;
   }
-  if(d.act==='liveOff'){try{fetch(LIVE.url+'/live/'+encodeURIComponent(LIVE.code)+'/pub/hb.json',{method:'PUT',body:'0'}).catch(()=>{})}catch(e){}LIVE.on=false;saveLive();LIVE.st='Not live';return commit()}
+  if(d.act==='liveOff'){try{fetch(LIVE.url+'/live/'+encodeURIComponent(LIVE.code)+'/pub/hb.json?print=silent',{method:'PUT',body:'0'}).catch(()=>{})}catch(e){}LIVE.on=false;saveLive();LIVE.st='Not live';return commit()}
   if(d.act==='copyLink'){
     try{navigator.clipboard.writeText(liveLink()).then(()=>say('Link copied'),()=>say('Press and hold the link to copy'))}catch(e){say('Press and hold the link to copy')}
     return;
