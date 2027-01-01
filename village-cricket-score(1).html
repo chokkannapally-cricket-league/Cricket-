@@ -365,6 +365,8 @@ p.top{background:linear-gradient(110deg,#0b1f55,#1d3f8f 55%,#8a6508)!important;b
 .tmbg~.card,.card:has(~.tmbg){background:rgba(10,22,44,.62)!important}
 .sw[data-col="#000000"]{border:2px solid #fff}
 .plr{box-shadow:inset 0 2px 0 #fff5}
+
+.bbb .chip{display:inline-flex!important;align-items:center;justify-content:center;line-height:1!important;text-align:center;box-sizing:border-box}
 </style>
 </head>
 <body>
@@ -456,7 +458,7 @@ function sBar(m,mi){
 let PSBK='',PSBN=0,PSBT=0;
 function psbAct(bn){if(!bn)return 'Captain choosing bowler';const a=[bn+' running in',bn+' at the top of the mark','Field changes going on','Captain talking to '+bn,bn+' ready to bowl'];return a[PSBT%a.length]}
 setInterval(()=>{PSBT++;const e=document.querySelector('#psb .act');if(e)e.textContent=psbAct(e.closest('#psb').dataset.bn)},4000);
-function psbFit(){const r=document.getElementById('psb');if(!r||!r.firstElementChild)return;const b=r.firstElementChild,n=r.clientWidth<700,w=n?600:1200;if(!r.clientWidth)return;b.classList.toggle('nar',n);const k=r.clientWidth/w;b.style.transform=`scale(${k})`;r.style.height=b.offsetHeight*k+'px'}
+function psbFit(){const r=document.getElementById('psb');if(!r||!r.firstElementChild)return;const b=r.firstElementChild,n=r.clientWidth<1000,w=n?600:1200;if(!r.clientWidth)return;b.classList.toggle('nar',n);const k=r.clientWidth/w;b.style.transform=`scale(${k})`;r.style.height=b.offsetHeight*k+'px'}
 new MutationObserver(psbFit).observe(document.body,{childList:true,subtree:true});addEventListener('resize',psbFit);
 const thVs=(m,cur)=>{if(!thOf(m.a)&&!thOf(m.b))return '';const bt=m.inn[cur].bat,one=id=>{const h=thOf(id),L=logoOf(id);return `<div class="vt${id===bt?' on':''}" style="--tc:${h?h.c[0]:tc(id)}">${L?`<img src="${L}">`:''}<div style="min-width:0"><small>${id===bt?'BATTING':'BOWLING'}</small><b>${esc(nm(id))}</b></div></div>`};return `<div class="vsb">${one(m.a)}<span class="vs">VS</span>${one(m.b).replace('class="vt','class="vt r')}</div>`};
 let CELD=null;
