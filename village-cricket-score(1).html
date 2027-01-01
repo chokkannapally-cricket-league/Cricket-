@@ -367,6 +367,8 @@ p.top{background:linear-gradient(110deg,#0b1f55,#1d3f8f 55%,#8a6508)!important;b
 .plr{box-shadow:inset 0 2px 0 #fff5}
 
 .bbb .chip{display:inline-flex!important;align-items:center;justify-content:center;line-height:1!important;text-align:center;box-sizing:border-box}
+
+#psb .rrr{background:#c0261c;border-radius:8px;padding:0 10px;margin-top:4px}
 </style>
 </head>
 <body>
@@ -449,7 +451,7 @@ function sBar(m,mi){
   return `<div id="psb" data-bn="${esc(bn)}"><div class="b" style="--tm:${sCol(mi.done&&mi.winner||bt)}">
     ${logo(bt)}
     <div class="c bt">${bat(st.striker,1)}${bat(st.ns,0)}</div>
-    <div class="c mid"><div>${ov(st.legal)} / ${cur>=2?1:m.overs} OVERS</div><div class="sc">${st.runs} - ${st.wk}</div>${st.legal?`<div class="crr">CRR ${(st.runs*6/st.legal).toFixed(2)}</div>`:''}<div class="need">${sub2}</div></div>
+    <div class="c mid"><div>${ov(st.legal)} / ${cur>=2?1:m.overs} OVERS</div><div class="sc">${st.runs} - ${st.wk}</div>${st.legal?`<div class="crr">CRR ${(st.runs*6/st.legal).toFixed(2)}</div>`:''}${cur%2===1&&!mi.done&&left>0?`<div class="rrr">RRR ${(Math.max(mi.R[cur-1].st.runs+1-st.runs,0)*6/left).toFixed(2)}</div>`:''}<div class="need">${sub2}</div></div>
     <div class="c psw"><div class="r"><span class="nm"><b class="cball"></b> ${esc(bn||'-')}</span><span>${bn?f.w+'-'+f.r+' &nbsp;'+ov(f.b):''}</span></div><div class="balls">${dots}</div></div>
     ${logo(bw)}
     <div class="shine"></div>${ev?`<div class="fl go" style="background:${ev==='FOUR!'?'#1565ff':ev==='SIX!'?'#8e24aa':'#d50000'}">${ev}</div>`:''}
@@ -2208,6 +2210,8 @@ function imgFile(file,max,type,q,square,cb){
   };
   img.onerror=()=>say('Could not read this image');img.src=u;
 }
+let AH=null;
+const hsh=t=>{let n=0;for(let x=0;x<t.length;x++)n=(n*31+t.charCodeAt(x))|0;return (n>>>0)+1};
 async function upAssets(){
   if(!LIVE.on||VIEW)return;
   const gen=TGEN;
@@ -2217,9 +2221,10 @@ async function upAssets(){
     const body=JSON.stringify({key:LIVE.pw,assets:{logos:Object.keys(logos).length?logos:null,photos:Object.keys(phs).length?phs:null,tphotos:Object.keys(tps).length?tps:null,bg:S.bg||null,icon:S.icon||null,spons:null}});
     let n=0;for(let x=0;x<body.length;x++)n=(n*31+body.charCodeAt(x))|0;
     const sig=LIVE.url+'|'+LIVE.code+'|'+body.length+'|'+n;
-    try{if(localStorage.getItem('cricket-asig')===sig)return}catch(e){}
+    const ver=[hsh(JSON.stringify([logos,S.bg||'',S.icon||''])),hsh(JSON.stringify([phs,tps]))];
+    try{if(localStorage.getItem('cricket-asig2')===sig){AH=ver;return}}catch(e){}
     const r=await fetch(LIVE.url+'/live/'+encodeURIComponent(LIVE.code)+'.json?print=silent',{method:'PATCH',body});
-    if(r.ok){try{localStorage.setItem('cricket-asig',sig)}catch(e){}}
+    if(r.ok){AH=ver;try{localStorage.setItem('cricket-asig2',sig)}catch(e){}}
     if(gen!==TGEN)return;
     if(!r.ok)say('Could not upload the images. Check the database rules in the Live tab.');
   }catch(e){}
@@ -2307,17 +2312,19 @@ async function doPush(){
   const gen=TGEN;
   setLS('Syncing...');
   try{
+    await upAssets();
+    const LV=AH?AH[0]:S.lv||0,PLV=AH?AH[1]:S.plv||0;
     const core={teams:S.teams.map(({logo,photos,photo,...t})=>t),matches:S.matches,cur:S.cur,sm:S.sm,pot:S.pot,sched:S.sched,pz:S.prizes||[],sn:S.spn||[],ss:S.spShow?1:0,tn:S.tn||'',hfx:S.hideFx?1:0,eh:S.editH||''};
     let pub=null,part=null,bj='';const ts=Date.now();
     if(typeof CompressionStream!=='undefined'){try{
       const lm0=S.matches.find(x=>x.id===S.cur);let lid=null;try{if(lm0&&!noPlay(lm0)&&!matchInfo(lm0).done)lid=lm0.id}catch(e){}
       const base=Object.assign({},core,{matches:core.matches.map(m=>m.id===lid?{id:m.id,lmStub:1}:m)});
-      bj=JSON.stringify(base)+'|'+(S.lv||0)+'|'+(S.plv||0);
+      bj=JSON.stringify(base)+'|'+LV+'|'+PLV;
       const lm=lid?{z:await zipStr(JSON.stringify(lm0))}:null;
       if(bj===LASTB&&lm)part={ts,lm};
-      else pub={z:await zipStr(JSON.stringify(base)),lv:S.lv||0,plv:S.plv||0,ts,bts:ts,lm};
+      else pub={z:await zipStr(JSON.stringify(base)),lv:LV,plv:PLV,ts,bts:ts,lm};
     }catch(e){pub=null;part=null}}
-    if(!pub&&!part)pub=Object.assign({},core,{lv:S.lv||0,plv:S.plv||0,ts});
+    if(!pub&&!part)pub=Object.assign({},core,{lv:LV,plv:PLV,ts});
     if(gen!==TGEN)return;
     const U0=LIVE.url+'/live/'+encodeURIComponent(LIVE.code);
     const r=part?await fetch(U0+'/pub.json?print=silent',{method:'PATCH',body:JSON.stringify(part)}):await fetch(U0+'.json?print=silent',{method:'PATCH',body:JSON.stringify({key:LIVE.pw,...(LIVE.adm?{admin:LIVE.adm}:{}),pub})});
@@ -2340,7 +2347,7 @@ async function vAssets(lv){
     const g=async k=>{try{return await (await fetch(base+k+'.json')).json()}catch(e){return null}};
     const [lg,bg,sp,ic]=await Promise.all([g('logos'),g('bg'),g('spons'),g('icon')]);
     VLOGOS=lg||{};VBG=bg||'';VSP=sp?Object.values(sp).sort((x,y)=>(x.o||0)-(y.o||0)):[];VICON=ic||'';
-    try{localStorage.setItem('cricket-va-'+VCODE,JSON.stringify({lv,logos:VLOGOS,bg:VBG,spons:VSP,icon:VICON}))}catch(e){}
+    if(lg)try{localStorage.setItem('cricket-va-'+VCODE,JSON.stringify({lv,logos:VLOGOS,bg:VBG,spons:VSP,icon:VICON}))}catch(e){}
   }
   vlv=lv;
   if(VICON!==ICSRC)applyIcon(VICON);
@@ -2793,7 +2800,7 @@ document.body.addEventListener('click',e=>{
     if(pw.length<4)return say('Password must be at least 4 characters');
     {const cur=tActive(),dup=(tList()||[]).find(x=>{if(x.id===cur)return false;try{const o=JSON.parse(localStorage.getItem(TP+x.id));return o&&o.L&&o.L.code&&String(o.L.code).toLowerCase()===code.toLowerCase()}catch(e){return false}});if(dup)return say('This match code is already used by "'+dup.name+'" in this app. Use a different code for each tournament.')}
     const keepR=!!(LIVE.recv&&LIVE.code===code);
-    LIVE={url,code,pw,base:(LIVE.base&&LIVE.code===code?LIVE.base:pw),adm:keepR?undefined:(LIVE.adm&&LIVE.code===code?LIVE.adm:rnd(16)),recv:keepR||undefined,on:true,st:'Starting...',bkd:LIVE.bkd||[]};saveLive();upAssets().then(()=>commit(),()=>commit());return;
+    LIVE={url,code,pw,base:(LIVE.base&&LIVE.code===code?LIVE.base:pw),adm:keepR?undefined:(LIVE.adm&&LIVE.code===code?LIVE.adm:rnd(16)),recv:keepR||undefined,on:true,st:'Starting...',bkd:LIVE.bkd||[]};saveLive();try{localStorage.removeItem('cricket-asig2')}catch(e){}upAssets().then(()=>commit(),()=>commit());return;
   }
   if(d.act==='liveOff'){try{fetch(LIVE.url+'/live/'+encodeURIComponent(LIVE.code)+'/pub/hb.json?print=silent',{method:'PUT',body:'0'}).catch(()=>{})}catch(e){}LIVE.on=false;saveLive();LIVE.st='Not live';return commit()}
   if(d.act==='copyLink'){
